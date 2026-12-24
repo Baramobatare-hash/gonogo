@@ -1,6 +1,6 @@
 // Обновления: Velopack. Эта строка должна выполниться раньше всего остального.
 let velo = null; try { velo = require('velopack'); velo.VelopackApp.build().run(); } catch (e) { velo = null; }
-const { app, BrowserWindow, ipcMain, shell, Menu, session } = require('electron'), path = require('path'), fs = require('fs'), { createClass, find, sync, watch } = require('./server');
+const { app, BrowserWindow, ipcMain, shell, Menu, session } = require('electron'), path = require('path'), fs = require('fs'), { createClass, find, sync, watch, pair } = require('./server');
 app.setName('GoNoGo'); app.setAppUserModelId('com.figi6.gonogo');
 app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('force_high_performance_gpu');
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -12,7 +12,7 @@ const read = f => { try { const t = fs.readFileSync(f, 'utf8'); JSON.parse(t); r
 ipcMain.on('load', e => { e.returnValue = read(file) || read(file + '.bak'); });
 ipcMain.on('save', (e, t) => { try { JSON.parse(t); fs.writeFileSync(file + '.tmp', t); if (read(file)) fs.copyFileSync(file, file + '.bak'); fs.renameSync(file + '.tmp', file); } catch (x) { console.error(x); } e.returnValue = true; });
 const pk = path.join(dir, 'pack.json'); ipcMain.on('loadPack', e => { e.returnValue = read(pk); }); ipcMain.on('savePack', (e, t) => { try { JSON.parse(t); fs.writeFileSync(pk + '.tmp', t); fs.renameSync(pk + '.tmp', pk); e.returnValue = true; } catch (x) { console.error(x); e.returnValue = false; } });
-ipcMain.handle('open', (e, i) => cls.open(i)); ipcMain.handle('close', () => cls.close()); ipcMain.handle('inbox', () => cls.inbox()); ipcMain.handle('ack', (e, k) => cls.ack(k)); ipcMain.handle('find', () => find()); ipcMain.handle('sync', (e, h, b) => sync(h, b)); ipcMain.handle('watch', (e, h, b) => watch(h, b)); ipcMain.on('show', (e, o) => cls.show(o)); ipcMain.handle('version', () => app.getVersion()); ipcMain.handle('full', () => { win.setFullScreen(!win.isFullScreen()); return win.isFullScreen(); });
+ipcMain.handle('open', (e, i) => cls.open(i)); ipcMain.handle('close', () => cls.close()); ipcMain.handle('inbox', () => cls.inbox()); ipcMain.handle('ack', (e, k) => cls.ack(k)); ipcMain.handle('find', () => find()); ipcMain.handle('sync', (e, h, b) => sync(h, b)); ipcMain.handle('watch', (e, h, b) => watch(h, b)); ipcMain.handle('pair', (e, h, b) => pair(h, b)); ipcMain.on('show', (e, o) => cls.show(o)); ipcMain.handle('version', () => app.getVersion()); ipcMain.handle('full', () => { win.setFullScreen(!win.isFullScreen()); return win.isFullScreen(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => { moveOld(); updates.start();
   Menu.setApplicationMenu(null); session.defaultSession.setPermissionRequestHandler((w, p, cb) => cb(p === 'clipboard-sanitized-write'));

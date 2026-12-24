@@ -46,21 +46,25 @@ const WXC = `{float up=vN.y,nz=fb(q*2.3+7.);
   float fr=uWx.z*(.26+.22*smoothstep(.2,.8,fb(q*21.))+.12*smoothstep(.3,.7,nz)+.25*smoothstep(0.,.8,up));c=mix(c,vec3(.50,.56,.62),fr*.72);rgh=mix(rgh,.75,fr);met*=1.-fr*.8;
   float sn=smoothstep(.50,.78,up+.35*(nz-.5))*uWx.y;sn=max(sn,uWx.y*.22*smoothstep(.5,.85,fb(q*14.))*smoothstep(-.4,.2,up));c=mix(c,vec3(.74,.79,.86)*(.88+.16*nz),sn);rgh=mix(rgh,.96,sn);met*=1.-sn;}`;
 const ENVK = { value: 1 }; // яркость окружения: ночью почти гаснет
+// Подробные материалы готовятся в фоне: пока вид не готов, работает один простой. ready[вид] включает app.js
+const DETAIL = { ready: {}, kinds: ['paint', 'cast', 'metal', 'wood', 'rubber', 'stone', 'ground', 'mark'], on: k => !!DETAIL.ready[k] };
 function mk(color, rough, metal, dirt = .35, rust = .2, extra = {}) {
   const { kind = 'metal', ...ex } = extra, m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...ex }), age = dirt < .1 ? .25 : 1;
   m.userData.kind = kind;
+  const look = new THREE.Vector3(dirt, rust, age); m.userData.look = [dirt, rust, age];
   m.onBeforeCompile = s => {
+    if (!DETAIL.on(kind)) return; s.uniforms.uLook = { value: look };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp=position*.001;vN=normal;vWY=(modelMatrix*vec4(position,1.)).y;');
     s.uniforms.uEK = ENVK; s.uniforms.uWx = WXU;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;uniform float uEK;uniform vec4 uWx;const float uDirt=${dirt.toFixed(2)},uRust=${rust.toFixed(2)},uAge=${age.toFixed(2)};float hgt,rgh,met;${NOISE}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;uniform float uEK;uniform vec4 uWx;uniform vec3 uLook;\n#define uDirt uLook.x\n#define uRust uLook.y\n#define uAge uLook.z\nfloat hgt,rgh,met;${NOISE}
       vec3 bumpN(vec3 vp,vec3 n,float h,float fd){vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*fd;if(!(abs(d)>1e-15))return n;vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);float fv=smoothstep(.04,.3,abs(dot(n,normalize(vp))));vec3 nn=abs(d)*n-clamp(g,-.7*abs(d),.7*abs(d))*fv;float ll=dot(nn,nn);return ll>1e-32?nn/sqrt(ll):n;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 q=vLp,c=diffuseColor.rgb;rgh=roughness;met=metalness;${KIND[kind]}${LOOK[kind]}${WXC}diffuseColor.rgb=max(c,vec3(0.));}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rgh,.12,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(met,0.,1.);')
       .replace('#include <normal_fragment_maps>', 'normal=bumpN(-vViewPosition,normal,hgt,faceDirection);')
       .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\niblIrradiance*=uEK;radiance*=uEK;\n#endif');
   };
-  m.customProgramCacheKey = () => ['g', kind, dirt, rust].join('_');
+  m.customProgramCacheKey = () => DETAIL.on(kind) ? 'g_' + kind : 'flat';
   return m;
 }
 
@@ -155,6 +159,7 @@ class Asm {
   ends(fn) { for (const s of [1, -1]) this.at([0, 0, 0, 0, s > 0 ? 0 : Math.PI, 0], () => fn(s)); return this; } // с обоих концов (поворот)
   node(name, p, parent = 'root') { const v = new THREE.Vector3(...p).applyMatrix4(this.m); this.nodes[name] = { p: [v.x, v.y, v.z], parent }; return name; }
   part(key, label = '', node = 'root') { this.cur = { key, label: this.pre + label, node, m: this.m.clone(), geos: new Map() }; this.parts.push(this.cur); return this; }
+  axis(p, q) { this.cur.x = [p, q].map(v => new THREE.Vector3(...v).applyMatrix4(this.m)); return this; } // ось вращения детали: ручка крана, корпус регулятора, штурвал
   add(mat, geo, local) {
     const g = geo.index ? geo.toNonIndexed() : geo, M = this.m.clone(); if (local) M.multiply(local);
     const P = g.attributes.position, N = g.attributes.normal, n = P.count, e = M.elements, flip = M.determinant() < 0;
@@ -232,7 +237,7 @@ class Asm {
   done() {
     return {
       nodes: this.nodes, parts: this.parts.map(p => ({
-        key: p.key, label: p.label, node: p.node, m: p.m, meshes: [...p.geos].map(([mat, L]) => {
+        key: p.key, label: p.label, node: p.node, m: p.m, x: p.x, meshes: [...p.geos].map(([mat, L]) => {
           const n = L.reduce((s, a) => s + a[0].length, 0), pos = new Float32Array(n), nor = new Float32Array(n); let o = 0;
           for (const [a, b] of L) { pos.set(a, o); nor.set(b, o); o += a.length; }
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.computeBoundingBox(); g.computeBoundingSphere();

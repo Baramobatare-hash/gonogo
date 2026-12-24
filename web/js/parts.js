@@ -181,7 +181,7 @@ function coupler(a, d, sill = 175) {
     a.box(MAT.cast2, 34, 210, 176, -345, 0, 0); // упор головы
     a.part('clock'); a.ext(MAT.steel, [[-90, 30], [52, 6], [60, -34], [-90, -62]], 178, 'xz', 4, { bevel: 7 });
     a.part('clockholder'); a.box(MAT.steel, 46, 128, 26, -52, 0, -80);
-    a.part('clifter'); a.cyl(MAT.steel, 40, 66, 'z', -148, -36, 160, { r2: 34 }); a.box(MAT.steel, 34, 104, 20, -148, 8, 196); a.tor(MAT.steel, 18, 6, 'z', -148, 62, 196);
+    a.part('clifter').axis([-148, -36, 160], [-148, -36, 200]); a.cyl(MAT.steel, 40, 66, 'z', -148, -36, 160, { r2: 34 }); a.box(MAT.steel, 34, 104, 20, -148, 8, 196); a.tor(MAT.steel, 18, 6, 'z', -148, 62, 196);
     a.part('cfuse'); a.box(MAT.steel, 100, 26, 22, -20, 62, -14); a.box(MAT.steel, 34, 60, 22, -62, 40, -14); a.cyl(MAT.steel, 22, 26, 'z', -45, 62, -14);
     a.part('clift2'); a.cyl(MAT.steel, 36, 30, 'z', -120, -36, 60); a.box(MAT.steel, 70, 36, 26, -90, -20, 60, [0, 0, .5]); a.box(MAT.steel, 30, 66, 26, -128, 0, 60);
     a.part('rosette');
@@ -199,12 +199,12 @@ function coupler(a, d, sill = 175) {
     a.part('supportplate'); a.box(MAT.steel, 150, 20, 540, -1370, -176, 0); a.both(() => { for (const x of [-1420, -1320]) for (const z of [205, 245]) a.bolt(MAT.steel, 17, 'y', x, -194, z, 60); });
     // Расцепной привод — слева от автосцепки, если смотреть на торец вагона
     const xu = -d + 95;
-    a.part('unrod'); a.pipe(MAT.brake, [[xu + 25, -20, 240], [xu + 25, 70, 240], [xu, 70, 330], [xu, 70, 1290], [xu + 30, -200, 1290], [xu + 30, -300, 1230]], 14, { R: 50 });
+    a.part('unrod').axis([xu, 70, 300], [xu, 70, 1300]); a.pipe(MAT.brake, [[xu + 25, -20, 240], [xu + 25, 70, 240], [xu, 70, 330], [xu, 70, 1290], [xu + 30, -200, 1290], [xu + 30, -300, 1230]], 14, { R: 50 });
     for (const z of [360, 1170]) { a.box(MAT.brake, 96, 90, 14, xu - 40, 74, z); a.box(MAT.brake, 14, 120, 90, -d + 8, 74, z); }
     a.part('unchain'); const c0 = [xu + 25, -20, 240], c1 = [-148, 62, 200], n = 11; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = c0[0] + (c1[0] - c0[0]) * t, z = c0[2] + (c1[2] - c0[2]) * t, y = c0[1] + (c1[1] - c0[1]) * t - 90 * Math.sin(Math.PI * t); a.at([x, y, z, i % 2 ? Math.PI / 2 : 0, 0, 0], () => a.at([0, 0, 0, 0, 0, 0, 1.5, .85, 1], () => a.tor(MAT.steel, 13, 4, 'z'))); }
     // Концевой кран и соединительный рукав — справа
     const xh = -d + 90, zh = -330;
-    a.part('endcock'); a.cyl(MAT.brake, 44, 120, 'x', xh - 20, -95, zh); a.sph(MAT.brake, 52, xh - 20, -95, zh); a.cyl(MAT.steel, 30, 26, 'x', xh - 92, -95, zh, { seg: 6 }); a.box(MAT.red, 26, 14, 190, xh - 20, -36, zh - 60); a.cyl(MAT.brake, 20, 50, 'y', xh - 20, -55, zh);
+    a.part('endcock').axis([xh - 20, -95, zh], [xh - 20, 0, zh]); a.cyl(MAT.brake, 44, 120, 'x', xh - 20, -95, zh); a.sph(MAT.brake, 52, xh - 20, -95, zh); a.cyl(MAT.steel, 30, 26, 'x', xh - 92, -95, zh, { seg: 6 }); a.box(MAT.red, 26, 14, 190, xh - 20, -36, zh - 60); a.cyl(MAT.brake, 20, 50, 'y', xh - 20, -55, zh);
     a.rod(MAT.brake, [xh + 40, -95, zh], [xh + 90, -120, zh], 30);
     a.part('hose'); const H = new THREE.CatmullRomCurve3([[xh + 88, -119, zh], [xh + 170, -190, zh + 4], [xh + 235, -330, zh + 20], [xh + 270, -470, zh + 60], [xh + 330, -590, zh + 100]].map(p => new THREE.Vector3(...p)));
     a.add(MAT.rubber, new THREE.TubeGeometry(H, 40, 29, 16)); for (const t of [.03, .09, .9, .96]) { const p = H.getPoint(t), q = H.getTangent(t); const e = p.clone().add(q.multiplyScalar(16)); a.rod(MAT.galv, p.toArray(), e.toArray(), 33, 18); }
@@ -235,7 +235,7 @@ function brakeRig(a, o) {
   a.part('hstrut'); a.rod(MAT.brake, [xc - 420, y0, 332 + zr / 2], [xc + 440, y0, 332 + zr / 2], 17);
   a.part('rods', 'главная тяга к тележке 1'); a.rod(MAT.brake, [xc + 440, y0, zr], [xb, yRod, 0], 17);
   a.part('rods', 'главная тяга к тележке 2'); a.rod(MAT.brake, [xc - 420, y0, zr], [-xb, yRod, 0], 17);
-  a.part('regulator'); const t0 = [xc + 440 + 380, 0], T = x => y0 + (yRod - y0) * (x - xc - 440) / (xb - xc - 440), x0 = xc + 640, ZT = x => zr * (1 - (x - xc - 440) / (xb - xc - 440)); if (xb - x0 > 750) { a.rod(MAT.brake, [x0, T(x0), ZT(x0)], [x0 + 520, T(x0 + 520), ZT(x0 + 520)], 56, 24); a.rod(MAT.steel, [x0 + 520, T(x0 + 520), ZT(x0 + 520)], [x0 + 640, T(x0 + 640), ZT(x0 + 640)], 32, 20); a.rod(MAT.steel, [x0 - 60, T(x0 - 60), ZT(x0 - 60)], [x0, T(x0), ZT(x0)], 40, 20); a.rod(MAT.bright, [x0 + 640, T(x0 + 640), ZT(x0 + 640)], [Math.min(x0 + 1100, xb - 60), T(Math.min(x0 + 1100, xb - 60)), ZT(Math.min(x0 + 1100, xb - 60))], 20, 14); }
+  a.part('regulator'); const t0 = [xc + 440 + 380, 0], T = x => y0 + (yRod - y0) * (x - xc - 440) / (xb - xc - 440), x0 = xc + 640, ZT = x => zr * (1 - (x - xc - 440) / (xb - xc - 440)); if (xb - x0 > 750) { const A = [x0, T(x0), ZT(x0)], B = [x0 + 520, T(x0 + 520), ZT(x0 + 520)]; a.axis(A, B); a.rod(MAT.brake, A, B, 56, 24); for (const f of [.05, .93]) for (let i = 0; i < 6; i++) { const t = i / 6 * 6.283; a.box(MAT.brake, 44, 24, 26, x0 + 520 * f, T(x0 + 520 * f) + 60 * Math.cos(t), ZT(x0 + 520 * f) + 60 * Math.sin(t), [t, 0, 0]); } a.rod(MAT.steel, [x0 + 520, T(x0 + 520), ZT(x0 + 520)], [x0 + 640, T(x0 + 640), ZT(x0 + 640)], 32, 20); a.rod(MAT.steel, [x0 - 60, T(x0 - 60), ZT(x0 - 60)], [x0, T(x0), ZT(x0)], 40, 20); a.rod(MAT.bright, [x0 + 640, T(x0 + 640), ZT(x0 + 640)], [Math.min(x0 + 1100, xb - 60), T(Math.min(x0 + 1100, xb - 60)), ZT(Math.min(x0 + 1100, xb - 60))], 20, 14); }
   a.part('safety'); for (const s of [-1, 1]) for (const f of [.45, .85]) { const x = xc + s * (450 + (xb - Math.abs(xc) - 450) * f), y = y0 + (yRod - y0) * f - 60; a.pipe(MAT.brake, [[x, 930, 190], [x, y, 120], [x, y, -120], [x, 930, -190]], 9, { R: 40 }); }
   const rz = -(o.zR || 640), ry = o.yR || y0 + 50;
   a.part('reservoir'); a.cyl(MAT.brake, 150, 800, 'x', xc - 850, ry, rz); for (const s of [-1, 1]) a.sph(MAT.brake, 150, xc - 850 + s * 400, ry, rz, [.45, 1, 1]); for (const s of [-250, 250]) { a.tor(MAT.frame, 154, 8, 'x', xc - 850 + s, ry, rz); a.box(MAT.frame, 50, 60, 260, xc - 850 + s, ry + 165, rz); } a.cyl(MAT.brass, 14, 40, 'y', xc - 850, ry - 165, rz);
@@ -245,10 +245,10 @@ function brakeRig(a, o) {
   // Магистраль: от концевого крана до концевого крана
   const xe = L / 2 - d + 20; a.part('airline');
   a.pipe(MAT.brake, [[xe, Y_CPL - 95, -330], [xe - 700, Y_CPL - 95, -330], [xe - 1100, yP, -zP], [-xe + 1100, yP, zP * (o.cross ? 1 : 1)], [-xe + 700, Y_CPL - 95, 330], [-xe, Y_CPL - 95, 330]], 21, { R: 160 });
-  a.part('tee'); const zt = (x) => -zP + (2 * zP) * ((xe - 1100 - x) / (2 * (xe - 1100))), xt = Math.abs(xc + 1320) < 500 ? xc + 2100 : xc + 1320; a.sph(MAT.cast2, 50, xt, yP, zt(xt)); a.cyl(MAT.cast2, 36, 130, 'x', xt, yP, zt(xt)); a.sph(MAT.cast2, 44, xt - 10, yP, zt(xt) - 130); a.box(MAT.red, 120, 12, 24, xt - 10, yP + 50, zt(xt) - 130);
+  a.part('tee'); const zt = (x) => -zP + (2 * zP) * ((xe - 1100 - x) / (2 * (xe - 1100))), xt = Math.abs(xc + 1320) < 500 ? xc + 2100 : xc + 1320; a.sph(MAT.cast2, 50, xt, yP, zt(xt)); a.cyl(MAT.cast2, 36, 130, 'x', xt, yP, zt(xt)); a.sph(MAT.cast2, 44, xt - 10, yP, zt(xt) - 130); a.axis([xt - 10, yP, zt(xt) - 130], [xt - 10, yP + 50, zt(xt) - 130]); a.box(MAT.red, 24, 12, 130, xt - 10, yP + 50, zt(xt) - 160);
   a.part('branch', 'к воздухораспределителю'); a.pipe(MAT.brake, [[xt, yP, zt(xt)], [xt, yP, rz * .8], [xc + 560, ry, rz]], 14); a.part('branch', 'к запасному резервуару'); a.pipe(MAT.brake, [[xc + 280, ry, rz], [xc - 440, ry, rz]], 14);
   a.part('branch', 'к авторежиму и цилиндру'); a.pipe(MAT.brake, [[xc + 340, ry - 60, rz + 60], [xc + 340, 990, -230], [xc + 60, 1000, 230], [xc + 60, y0 + 100, 420]], 14); a.pipe(MAT.brake, [[xc - 180, y0 + 60, 560], [xa + 900, 1010, 480], [xa + 330, 1010, za - 160]], 14);
-  if (o.hand !== false) { a.part('handbrake'); a.at([xc - 900, 0, 0], () => { a.rod(MAT.brake, [0, y0 + 40, 420], [0, y0 + 40, o.zW || 1330], 20); const z = o.zW || 1330; a.tor(MAT.red, 190, 14, 'z', 0, y0 + 40, z); for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2; a.rod(MAT.red, [0, y0 + 40, z], [190 * Math.cos(t), y0 + 40 + 190 * Math.sin(t), z], 9); } a.cyl(MAT.cast2, 60, 120, 'z', 0, y0 + 40, 420); a.rod(MAT.brake, [0, y0 + 10, 420], [470, y0 + 10, 300], 12); }); }
+  if (o.hand !== false) { a.part('handbrake'); a.at([xc - 900, 0, 0], () => { a.rod(MAT.brake, [0, y0 + 40, 420], [0, y0 + 40, o.zW || 1330], 20); const z = o.zW || 1330; a.axis([0, y0 + 40, 0], [0, y0 + 40, z]); a.tor(MAT.red, 190, 14, 'z', 0, y0 + 40, z); for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2; a.rod(MAT.red, [0, y0 + 40, z], [190 * Math.cos(t), y0 + 40 + 190 * Math.sin(t), z], 9); } a.cyl(MAT.cast2, 60, 120, 'z', 0, y0 + 40, 420); a.rod(MAT.brake, [0, y0 + 10, 420], [470, y0 + 10, 300], 12); }); }
 }
 
 // ---- Рама: хребтовая, шкворневые, концевые, боковые, поперечные балки, пятники и скользуны

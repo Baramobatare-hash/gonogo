@@ -595,7 +595,7 @@ function mini() { const x = ctl.target.x, far = cam.position.distanceTo(ctl.targ
 $('#mini').onclick = e => { const g = e.target.closest('[data-z]'); if (!g) return; const k = +g.dataset.z, x = zx()[k], q = cam.position.z < 0 ? -1 : 1, t = new THREE.Vector3(x, k === 2 ? .9 : k % 4 ? .55 : 1, k % 4 ? q * .7 : 0); goTo(t, k % 4 ? new THREE.Vector3(x + (k === 2 ? .6 : .8 * Math.sign(x)), k === 2 ? .35 : .9, q * 5.4) : new THREE.Vector3(x + Math.sign(x) * 3.2, 1.7, q * 2.2)); };
 
 $('#abx').onclick = () => $('#about').close();
-addEventListener('keydown', e => { if (e.target.matches('input,select,textarea') || document.querySelector('dialog[open]') || document.body.dataset.view !== '3d') return; if (mode === 'roll' && e.code === 'Space') { e.preventDefault(); Roll.mark(); return; } if (e.key === 'Escape') { solo = null; pick(null); } if (e.code === 'KeyH' && !e.ctrlKey && !e.altKey && !e.metaKey && innerWidth >= 1000) Fold.all(); });
+addEventListener('keydown', e => { if (e.target.matches('input,select,textarea') || document.querySelector('dialog[open]') || document.body.dataset.view !== '3d') return; if (mode === 'roll' && e.code === 'Space') { e.preventDefault(); Roll.mark(); return; } if (e.key === 'Escape') { solo = null; pick(null); } if (e.code === 'KeyH' && !e.ctrlKey && !e.altKey && !e.metaKey) Fold.all(); });
 function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, maxPR)); R.setSize(w, h, false); offset(); if (root) shoot(true); } const ro = new ResizeObserver(() => { size(); dock(); }); ro.observe(cv);
 function frameStep(t) {
   if (document.body.dataset.view !== '3d') return;

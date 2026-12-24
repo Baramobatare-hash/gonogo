@@ -1,0 +1,109 @@
+# Выпуск версии: push тега вида v1.1.0 (совпадает с version в package.json).
+# Собирает программу и пакеты Velopack и публикует их в Releases. Программа берёт обновления оттуда же
+# и скачивает только разницу между версиями (пакет *-delta.nupkg).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Проверка версии
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw -Encoding utf8 | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            Write-Error "Тег $env:GITHUB_REF_NAME не совпадает с версией v$v в package.json"
+            exit 1
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+
+      - name: Программа
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not (Test-Path node_modules/electron/dist/electron.exe)) { node node_modules/electron/install.js }
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          npm run one
+          if ($LASTEXITCODE) { exit 1 }
+
+      # Прошлый релиз нужен, чтобы собрать пакет с разницей. Для первого релиза скачивать нечего.
+      - name: Прошлый релиз
+        continue-on-error: true
+        shell: pwsh
+        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" --outputDir dist/velopack --token "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Установщик и пакеты
+        shell: pwsh
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          vpk pack --packId GoNoGo --packVersion $v --packDir dist/win --mainExe GoNoGo.exe --packTitle GoNoGo --packAuthors FIGI6 --icon icon.ico --outputDir dist/velopack
+          if ($LASTEXITCODE) { exit 1 }
+          $setup = Get-ChildItem dist/velopack -Filter '*Setup.exe' | Select-Object -First 1
+          if (-not $setup) { Write-Error 'Установщик не собран'; exit 1 }
+          Copy-Item $setup.FullName "dist/GoNoGo-Setup-$v.exe"
+          Get-ChildItem dist/velopack | Format-Table Name, Length
+
+      - name: Описание релиза
+        shell: pwsh
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $body = @()
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($v))\b" | Select-Object -First 1).LineNumber
+          if ($start) {
+            $rest = $lines[$start..($lines.Count - 1)]
+            $end = ($rest | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
+            if ($end) { $rest = $rest[0..($end - 2)] }
+            $body += $rest
+          }
+          $body += ''
+          $body += "**Скачать:** ``GoNoGo-Setup-$v.exe`` — программа для Windows, ``GoNoGo-$v.html`` — версия одним файлом для браузера. Остальные файлы нужны для обновлений."
+          $body | Out-File notes.md -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gonogo-${{ steps.ver.outputs.version }}
+          path: |
+            dist/GoNoGo-*
+            dist/velopack/*
+            notes.md
+
+      - name: Публикация
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GoNoGo ${{ steps.ver.outputs.version }}
+          body_path: notes.md
+          fail_on_unmatched_files: false
+          files: |
+            dist/GoNoGo-Setup-*.exe
+            dist/GoNoGo-*.html
+            dist/velopack/GoNoGo-${{ steps.ver.outputs.version }}-*.nupkg
+            dist/velopack/releases.win.json
+            dist/velopack/assets.win.json
+            dist/velopack/RELEASES

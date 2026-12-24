@@ -83,7 +83,7 @@ EXT.emerg = (() => {
 const Rev = window.Rev = (() => {
   const s = Store.s, STEP = [1, 7, 30], day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), sh = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), uniq = (r, L, n = 3) => [r, ...sh([...new Set(L)].filter(x => x !== r)).slice(0, n)];
   function q(k) { // вопрос по записи об ошибке
-    const z = QUIZ.find(x => x[0] === k) || (Store.pack.qs || []).filter(x => x.a && x.a.length > 1).map(x => [x.q, x.a, x.x || '']).find(x => x[0] === k); if (z) return { t: z[0], a: z[1], x: z[2] };
+    const z = QUIZ.find(x => x[0] === k && (!window.Norms || Norms.quizOk(x))) || (Store.pack.qs || []).filter(x => x.a && x.a.length > 1).map(x => [x.q, x.a, x.x || '']).find(x => x[0] === k); if (z) return { t: z[0], a: z[1], x: z[2] };
     for (const l of THEORY) { const it = l.items.find(i => `${i.n}: ${i.m}` === k); if (it) { const y = theoryQ({ ...l, items: l.items.slice() }, it, sh); return { t: y.t, big: y.big, a: y.a, x: y.x, pic: y.pic, pics: y.pics, snd: y.snd }; } }
     for (const S0 of EMERG) for (const a of S0.acts) if (a[2] && a[2][0] === k) return { t: `${S0.t}. ${k}`, a: a[2][1], x: a[2][2] };
     const D = Object.values(DEF).flat().find(d => d.t === k); if (D) return { t: 'О какой неисправности речь?', big: D.x, a: uniq(k, Object.values(DEF).flat().filter(d => d.x !== D.x).map(d => d.t)), x: `${k}. Основание: ${D.r}.` };

@@ -39,6 +39,12 @@ const LOOK = {
   rubber: `c=mix(c,vec3(.13,.115,.095),fb(q*9.)*uDirt*.8);rgh+=(fb(q*14.)-.5)*.25;`,
   stone: `c*=.66+.6*fb(q*7.);c=mix(c,vec3(.16,.10,.065),smoothstep(.45,.8,fb(q*2.2))*uDirt);c*=.85+.3*n3(q*90.);`
 };
+const WXU = { value: new THREE.Vector4() }; // погода: вода, снег, иней, грязь — от 0 до 1
+const WXC = `{float up=vN.y,nz=fb(q*2.3+7.);
+  float mud=smoothstep(2.3,.35,vWY)*(.35+.9*smoothstep(.3,.75,fb(q*3.7+2.)))*uWx.w;mud=max(mud,uWx.w*.45*smoothstep(.55,.8,nz));c=mix(c,mix(vec3(.045,.033,.023),vec3(.085,.066,.046),fb(q*13.)),clamp(mud,0.,.94));rgh=mix(rgh,.95,mud);met*=1.-mud;
+  float wt=uWx.x*(.45+.55*smoothstep(-.2,.7,up));c*=1.-.34*wt;rgh=mix(rgh,.16+.2*nz,wt*.8);
+  float fr=uWx.z*(.26+.22*smoothstep(.2,.8,fb(q*21.))+.12*smoothstep(.3,.7,nz)+.25*smoothstep(0.,.8,up));c=mix(c,vec3(.50,.56,.62),fr*.72);rgh=mix(rgh,.75,fr);met*=1.-fr*.8;
+  float sn=smoothstep(.50,.78,up+.35*(nz-.5))*uWx.y;sn=max(sn,uWx.y*.22*smoothstep(.5,.85,fb(q*14.))*smoothstep(-.4,.2,up));c=mix(c,vec3(.74,.79,.86)*(.88+.16*nz),sn);rgh=mix(rgh,.96,sn);met*=1.-sn;}`;
 const ENVK = { value: 1 }; // яркость окружения: ночью почти гаснет
 function mk(color, rough, metal, dirt = .35, rust = .2, extra = {}) {
   const { kind = 'metal', ...ex } = extra, m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...ex }), age = dirt < .1 ? .25 : 1;
@@ -46,10 +52,10 @@ function mk(color, rough, metal, dirt = .35, rust = .2, extra = {}) {
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp=position*.001;vN=normal;vWY=(modelMatrix*vec4(position,1.)).y;');
-    s.uniforms.uEK = ENVK;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;uniform float uEK;const float uDirt=${dirt.toFixed(2)},uRust=${rust.toFixed(2)},uAge=${age.toFixed(2)};float hgt,rgh,met;${NOISE}
+    s.uniforms.uEK = ENVK; s.uniforms.uWx = WXU;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp;varying vec3 vN;varying float vWY;uniform float uEK;uniform vec4 uWx;const float uDirt=${dirt.toFixed(2)},uRust=${rust.toFixed(2)},uAge=${age.toFixed(2)};float hgt,rgh,met;${NOISE}
       vec3 bumpN(vec3 vp,vec3 n,float h,float fd){vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*fd;if(!(abs(d)>1e-15))return n;vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);float fv=smoothstep(.04,.3,abs(dot(n,normalize(vp))));vec3 nn=abs(d)*n-clamp(g,-.7*abs(d),.7*abs(d))*fv;float ll=dot(nn,nn);return ll>1e-32?nn/sqrt(ll):n;}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 q=vLp,c=diffuseColor.rgb;rgh=roughness;met=metalness;${KIND[kind]}${LOOK[kind]}diffuseColor.rgb=max(c,vec3(0.));}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 q=vLp,c=diffuseColor.rgb;rgh=roughness;met=metalness;${KIND[kind]}${LOOK[kind]}${WXC}diffuseColor.rgb=max(c,vec3(0.));}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rgh,.12,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(met,0.,1.);')
       .replace('#include <normal_fragment_maps>', 'normal=bumpN(-vViewPosition,normal,hgt,faceDirection);')
       .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\niblIrradiance*=uEK;radiance*=uEK;\n#endif');

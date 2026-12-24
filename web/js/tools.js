@@ -10,6 +10,8 @@ const Sound = (() => {
   return {
     get on() { return on; }, set(v) { on = v; if (!v) this.leak(0); },
     tap(bad, big) { if (!on || !ctx()) return; const k = (big ? 1 : 1.7) * (.97 + Math.random() * .06); noise(.03, 3200, .5); if (bad) { for (const [f, g] of [[210, .22], [337, .16], [498, .1]]) tone(f * k, g, .11, 0, 'triangle'); for (let i = 1; i < 6; i++) noise(.02, 1500 + 300 * i, .16 / i, 3, i * .021); } else for (const [f, g, d] of [[588, .16, 2.4], [1236, .12, 1.9], [2110, .08, 1.3], [3290, .05, .8], [4630, .03, .5]]) tone(f * k, g, d * (big ? 1 : .55)); },
+    bolt(bad) { if (!on || !ctx()) return; if (bad) { tone(190, .3, .07, 0, 'triangle'); noise(.05, 900, .6, 1.2); for (let i = 1; i < 5; i++) noise(.018, 2100, .22 / i, 4, .03 + i * .034); } else { noise(.02, 4200, .5, 1.5); tone(1480 + 60 * Math.random(), .16, .16); tone(2950, .09, .1); tone(740, .1, .08); } },
+    step() { if (on && ctx()) { noise(.09, 1300, .22, .7); noise(.06, 3000, .12, .8, .07); } },
     horn(p) { if (!on || !ctx()) return; let t = 0; for (const v of p) { const d = v ? 1.3 : .35; for (const f of [311, 370, 466]) { const o = c.createOscillator(), a = c.createGain(), T = c.currentTime + t; o.type = 'sawtooth'; o.frequency.value = f; a.gain.setValueAtTime(0, T); a.gain.linearRampToValueAtTime(.05, T + .05); a.gain.setValueAtTime(.05, T + d - .06); a.gain.linearRampToValueAtTime(0, T + d); o.connect(a).connect(c.destination); o.start(T); o.stop(T + d + .02); } t += d + .3; } },
     rail() { if (on && ctx()) { noise(.05, 420, .5, 1.2); noise(.05, 380, .4, 1.2, .11); } },
     thud(v) { if (on && ctx()) { tone(72, .5 * v, .16, 0, 'triangle'); noise(.07, 260, 1.1 * v, .8); noise(.03, 1500, .3 * v, 2); } },

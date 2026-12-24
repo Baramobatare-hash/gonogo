@@ -1,4 +1,5 @@
 // Данные программы: кто работает, результаты, документы, группы. В программе лежат в файле, в браузере — в localStorage.
+const EXT = {}; // дополнительные режимы из modes.js
 const Store = (() => {
   const K = 'osm-state-v1', nat = window.native || null; let s = null, t = 0;
   try { s = JSON.parse((nat ? nat.load() : localStorage.getItem(K)) || 'null'); } catch { s = null; }
@@ -16,7 +17,7 @@ const Store = (() => {
     weak(R) { const M = new Map(); for (const r of R.slice(-60)) { for (const t of r.miss || []) if (CODE[t] || /^(Колодка|Нет чеки)/.test(t)) M.set(t, (M.get(t) || 0) + 1); for (const t of r.hit || []) if (M.has(t)) M.set(t, M.get(t) - .7); } return [...M].filter(x => x[1] > .25).sort((a, b) => b[1] - a[1]); },
     s, id, save, put, get: k => s[k], set(k, v) { s[k] = v; save(); S.fire(); }, on: f => subs.push(f), fire: () => subs.forEach(f => f()),
     get teacher() { return s.role === 'teacher'; },
-    add(r) { const x = { id: id(), ts: Date.now(), uid: s.uid, name: s.name || 'Без имени', ...r }; s.recs.push(x); if (s.recs.length > 1500) s.recs.splice(0, s.recs.length - 1500); if (S.teacher && S.g) S.g.res.push({ ...x }); save(); S.fire(); return x; },
+    add(r) { const x = { id: id(), ts: Date.now(), uid: s.uid, name: s.name || 'Без имени', ...r }; s.recs.push(x); if (window.Rev) Rev.note(x); if (s.recs.length > 1500) s.recs.splice(0, s.recs.length - 1500); if (S.teacher && S.g) S.g.res.push({ ...x }); save(); S.fire(); return x; },
     lesson(k) { s.lessons[k] = Date.now(); save(); },
     // ---- группы преподавателя
     get g() { return s.groups.find(g => g.id === s.active) || s.groups[0] || null; },
@@ -37,7 +38,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // ---- связь: класс в сети у преподавателя, отправка результатов у ученика
 const Net = (() => {
   const nat = window.native || null, s = Store.s; let web = false, st = { on: false, text: '' };
-  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, guard: t.guard, to: t.to });
+  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, wx: t.wx, sc: t.sc, short: t.short, guard: t.guard, to: t.to });
   async function publish() { if (!nat || !Store.teacher) return; const g = Store.g; if (s.open && g) { const r = await nat.open({ id: g.id, name: g.name, teacher: s.name, code: g.code, tasks: g.tasks.filter(t => !t.off).map(clean), pack: Store.pack }); st = r; } else { await nat.close(); st = { on: false }; } Store.fire(); }
   async function inbox() { const L = await nat.inbox(); if (!L.length) return; for (const p of L) Store.take(p); Store.put(); await nat.ack(L.map(p => p.key)); Store.fire(); }
   const can = () => web || (nat && s.host);
@@ -46,8 +47,9 @@ const Net = (() => {
     try { const r = web ? await (await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json() : await nat.sync(s.host, body); if (r.error) { st = { on: false, text: r.error }; } else { recs.forEach(x => x.sent = 1); if (r.pack) Store.setPack(r.pack); const j = JSON.stringify(r.tasks); if (JSON.stringify(s.tasks) !== j || s.group !== r.group || s.gid !== r.id) { const files = s.tasks.filter(t => t.file && !r.tasks.some(q => q.id === t.id)); s.tasks = [...r.tasks, ...files]; s.group = r.group; s.gid = r.id; } Store.save(); st = { on: true, text: `Подключено: ${r.teacher || 'преподаватель'}, группа ${r.group}` }; } } catch { st = { on: false, text: 'Компьютер преподавателя не отвечает. Результаты сохранены и уйдут, когда связь появится.' }; }
     Store.fire(); return st;
   }
+  const show = async v => web ? (async r => r.status === 404 ? { error: 1, old: 1 } : r.json())(await fetch('/api/show', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: s.code, v }) })) : nat && nat.watch ? nat.watch(s.host, { code: s.code, v }) : { error: 1, old: 1 };
   async function boot() { if (nat) { nat.onInbox(inbox); if (Store.teacher) { await inbox(); await publish(); } } else if (location.protocol === 'http:') { try { const r = await (await fetch('/api/hello')).json(); if (r.osm) { web = true; s.role = 'student'; s.group = r.group; } } catch { } } sync(); setInterval(sync, 8000); }
-  return { boot, publish, sync, get web() { return web; }, get state() { return st; }, get native() { return nat; }, can };
+  return { boot, publish, sync, show, get web() { return web; }, get state() { return st; }, get native() { return nat; }, can };
 })();
 
 // ---- файл Excel без сторонних библиотек: zip без сжатия и один лист

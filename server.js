@@ -24,10 +24,10 @@ function createClass({ web, box, onInbox, port = PORT, udp = UDP }) { // web —
         if (!info) return send(503, { error: 'Класс закрыт' }); if (!p || !same(str(p.code, 12), info.code)) { bad.set(ip, { n: Date.now() - b.t < 60e3 ? b.n + 1 : 1, t: Date.now() }); return send(403, { error: 'Неверный код класса' }); } bad.delete(ip);
         if (u === '/api/show') { const go = () => { clearTimeout(t); wait.delete(go); if (!res.writableEnded && !res.destroyed) send(200, { v: ver, s: show }); }; let t = 0; if (p.v !== ver) return go(); t = setTimeout(go, 20e3); wait.add(go); res.on('close', () => { clearTimeout(t); wait.delete(go); }); return; }
         const uid = str(p.uid, 40), name = str(p.name, 60); if (!uid || !name) return send(400, { error: 'Не указано имя' });
-        items.push({ key: crypto.randomUUID(), group: info.id, uid, name, doing: str(p.doing, 40), recs: Array.isArray(p.recs) ? p.recs.slice(0, 100).map(record).filter(Boolean) : [] });
+        items.push({ key: crypto.randomUUID(), group: info.id, uid, name, doing: str(p.doing, 40), bugs: Array.isArray(p.bugs) ? p.bugs.slice(0, 30).filter(b => b && str(b.id, 40) && str(b.t, 1000)).map(b => ({ id: str(b.id, 40), ts: num(b.ts, 0, 4e12), w: str(b.w, 400), t: str(b.t, 1000) })) : [], recs: Array.isArray(p.recs) ? p.recs.slice(0, 100).map(record).filter(Boolean) : [] });
         // пустые отметки «на связи» от одного ученика не копим
-        const last = items[items.length - 1]; items = items.filter(x => x === last || x.uid !== uid || x.recs.length); try { keep(); } catch { return send(500, { error: 'Не удалось сохранить результат' }); }
-        onInbox && onInbox(); send(200, { id: info.id, group: info.name, teacher: info.teacher, tasks: info.tasks.filter(t => !t.to || t.to === uid), ...(info.pack && info.pack.v && info.pack.v !== str(p.pack, 40) ? { pack: info.pack } : {}) });
+        const last = items[items.length - 1]; items = items.filter(x => x === last || x.uid !== uid || x.recs.length || (x.bugs || []).length); try { keep(); } catch { return send(500, { error: 'Не удалось сохранить результат' }); }
+        onInbox && onInbox(); send(200, { bugs: 1, id: info.id, group: info.name, teacher: info.teacher, tasks: info.tasks.filter(t => !t.to || t.to === uid), ...(info.pack && info.pack.v && info.pack.v !== str(p.pack, 40) ? { pack: info.pack } : {}) });
       }); return;
     }
     if (req.method !== 'GET') return send(405, { error: 'Неверный запрос' });

@@ -1,6 +1,8 @@
 # GoNoGo by FIGI6
 
-3D-тренажёр осмотрщика-ремонтника вагонов: 12 грузовых вагонов, уроки, осмотр с замерами, встреча состава с ходу, проба тормозов, ремонт, экзамен и документы.
+3D-тренажёр осмотрщика-ремонтника вагонов: 15 грузовых вагонов, уроки, осмотр с замерами, встреча состава с ходу, проба тормозов, нештатные ситуации, ремонт, экзамен и документы.
+
+**Открыть в браузере:** https://baramobatare-hash.github.io/gonogo/
 
 **Скачать:** [последняя версия](https://github.com/Baramobatare-hash/gonogo/releases/latest)
 
@@ -18,10 +20,11 @@
 - `server.js` — класс в локальной сети: порт 47800 (TCP), поиск 47801 (UDP)
 - `scripts/` — сборка: `npm ci`, `npm run build` (папка программы), `npm run one` (версия одним файлом)
 - `.github/workflows/release.yml` — выпуск версии по тегу
+- `.github/workflows/pages.yml` — размещение `web/` в интернете, туда ведут QR-коды
 
 ## Как выпустить новую версию
 
-1. Поменяйте `version` в `package.json` и `package-lock.json` (команда `npm version 1.1.1 --no-git-tag-version`) и допишите раздел в `CHANGELOG.md`.
+1. Поменяйте `version` в `package.json` и `package-lock.json` (команда `npm version 1.2.1 --no-git-tag-version`) и допишите раздел в `CHANGELOG.md`.
 2. Запустите `github-release.cmd`. GitHub соберёт установщик за 5–10 минут.
 
 ## Сторонние части

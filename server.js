@@ -1,0 +1,49 @@
+// Класс в локальной сети: раздаёт тренажёр браузерам учеников, отдаёт задания, принимает результаты.
+const http = require('http'), fs = require('fs'), path = require('path'), dgram = require('dgram'), os = require('os'), crypto = require('crypto');
+const PORT = 47800, UDP = 47801, ASK = 'OSM-FIND-1';
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.ico': 'image/x-icon' };
+const str = (v, n) => typeof v === 'string' ? v.replace(/[\x00-\x1f]/g, ' ').trim().slice(0, n) : '', num = (v, a, b) => Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : 0;
+const record = r => r && typeof r === 'object' && str(r.id, 40) ? { id: str(r.id, 40), ts: num(r.ts, 0, 4e12), mode: str(r.mode, 40), wagon: str(r.wagon, 80), ok: num(r.ok, 0, 999), total: Math.max(1, num(r.total, 0, 999)), wrong: num(r.wrong, 0, 9999), meas: num(r.meas, 0, 9999), badMeas: num(r.badMeas, 0, 9999), sec: num(r.sec, 0, 1e6), task: str(r.task, 40), viol: num(r.viol, 0, 99), hit: Array.isArray(r.hit) ? r.hit.slice(0, 60).map(x => str(x, 160)) : [], miss: Array.isArray(r.miss) ? r.miss.slice(0, 60).map(x => str(x, 160)) : [] } : null;
+const addresses = () => Object.entries(os.networkInterfaces()).flatMap(([n, L]) => (L || []).filter(a => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')).map(a => ({ n, a: a.address }))).sort((x, y) => /virtual|vethernet|vmware|docker|wsl/i.test(x.n) - /virtual|vethernet|vmware|docker|wsl/i.test(y.n)).map(x => x.a);
+
+function createClass({ web, box, onInbox, port = PORT, udp = UDP }) { // web — папка тренажёра, box — файл с ещё не прочитанными результатами
+  let srv = null, sock = null, info = null, items = [], err = ''; const bad = new Map();
+  try { items = JSON.parse(fs.readFileSync(box, 'utf8')); } catch { items = []; }
+  const keep = () => { fs.writeFileSync(box + '.tmp', JSON.stringify(items)); fs.renameSync(box + '.tmp', box); };
+  const same = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
+  function handle(req, res) {
+    const send = (c, o) => { res.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); }, u = (req.url || '/').split('?')[0];
+    if (u === '/api/hello') return send(200, { osm: 1, group: info.name, teacher: info.teacher });
+    if (u === '/api/sync') {
+      if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return send(405, { error: 'Неверный запрос' });
+      const ip = req.socket.remoteAddress, b = bad.get(ip) || { n: 0, t: 0 }; if (b.n >= 12 && Date.now() - b.t < 60e3) return send(429, { error: 'Слишком много неверных кодов. Подождите минуту.' });
+      const parts = []; let size = 0; req.on('data', d => { size += d.length; if (size > 400e3) { send(413, { error: 'Слишком большой пакет' }); req.destroy(); } else parts.push(d); });
+      req.on('end', () => {
+        if (res.writableEnded) return; let p; try { p = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return send(400, { error: 'Неверный запрос' }); }
+        if (!info) return send(503, { error: 'Класс закрыт' }); if (!p || !same(str(p.code, 12), info.code)) { bad.set(ip, { n: Date.now() - b.t < 60e3 ? b.n + 1 : 1, t: Date.now() }); return send(403, { error: 'Неверный код класса' }); } bad.delete(ip);
+        const uid = str(p.uid, 40), name = str(p.name, 60); if (!uid || !name) return send(400, { error: 'Не указано имя' });
+        items.push({ key: crypto.randomUUID(), group: info.id, uid, name, doing: str(p.doing, 40), recs: Array.isArray(p.recs) ? p.recs.slice(0, 100).map(record).filter(Boolean) : [] });
+        // пустые отметки «на связи» от одного ученика не копим
+        const last = items[items.length - 1]; items = items.filter(x => x === last || x.uid !== uid || x.recs.length); try { keep(); } catch { return send(500, { error: 'Не удалось сохранить результат' }); }
+        onInbox && onInbox(); send(200, { id: info.id, group: info.name, teacher: info.teacher, tasks: info.tasks.filter(t => !t.to || t.to === uid), ...(info.pack && info.pack.v && info.pack.v !== str(p.pack, 40) ? { pack: info.pack } : {}) });
+      }); return;
+    }
+    if (req.method !== 'GET') return send(405, { error: 'Неверный запрос' });
+    let f; try { f = path.normalize(path.join(web, decodeURIComponent(u === '/' ? '/index.html' : u))); } catch { return send(400, { error: 'Неверный адрес' }); }
+    if (!f.startsWith(web + path.sep)) return send(404, { error: 'Нет такой страницы' });
+    fs.readFile(f, (e, d) => { if (e) return send(404, { error: 'Нет такой страницы' }); res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }); res.end(d); });
+  }
+  return {
+    async open(i) {
+      info = i; if (!srv) { err = ''; await new Promise(r => { const s = http.createServer(handle); s.requestTimeout = 15e3; s.on('error', e => { err = e.code === 'EADDRINUSE' ? `Порт ${port} занят другой программой` : 'Не удалось открыть класс: ' + e.code; srv = null; r(); }); s.listen(port, '0.0.0.0', () => { srv = s; r(); }); });
+        if (srv && !sock) { sock = dgram.createSocket({ type: 'udp4', reuseAddr: true }); sock.on('error', () => { try { sock.close(); } catch { } sock = null; }); sock.on('message', (m, a) => { if (m.toString() === ASK && info) sock.send(JSON.stringify({ osm: 1, port, group: info.name, teacher: info.teacher }), a.port, a.address); }); sock.bind(udp); } }
+      return { on: !!srv, text: err, port, addr: addresses() };
+    },
+    async close() { info = null; if (sock) { try { sock.close(); } catch { } sock = null; } if (srv) { const s = srv; srv = null; s.closeAllConnections?.(); await new Promise(r => s.close(r)); } },
+    inbox: () => items, ack(keys) { const k = new Set(keys); items = items.filter(x => !k.has(x.key)); keep(); }
+  };
+}
+// поиск преподавателя: широковещательный вопрос во все сети
+function find(ms = 1500, udp = UDP) { return new Promise(done => { const s = dgram.createSocket('udp4'), out = new Map(); s.on('error', () => done([])); s.on('message', (m, a) => { try { const j = JSON.parse(m.toString()); if (j.osm) out.set(a.address, { host: `${a.address}:${num(j.port, 1, 65535)}`, group: str(j.group, 60), teacher: str(j.teacher, 60) }); } catch { } }); s.bind(() => { s.setBroadcast(true); const to = new Set(['255.255.255.255', '127.0.0.1']); for (const L of Object.values(os.networkInterfaces())) for (const a of L || []) if (a.family === 'IPv4' && !a.internal) { const ip = a.address.split('.').map(Number), k = a.netmask.split('.').map(Number); to.add(ip.map((v, i) => v & k[i] | ~k[i] & 255).join('.')); } for (const h of to) s.send(ASK, udp, h, () => { }); }); setTimeout(() => { try { s.close(); } catch { } done([...out.values()]); }, ms); }); }
+function sync(host, body) { return new Promise(done => { const m = /^\s*(?:http:\/\/)?([\w.-]+)(?::(\d{1,5}))?\/?\s*$/.exec(host || ''); if (!m) return done({ error: 'Неверный адрес компьютера преподавателя' }); const d = JSON.stringify(body), q = http.request({ host: m[1], port: +(m[2] || PORT), path: '/api/sync', method: 'POST', timeout: 15000, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(d) } }, r => { let t = ''; r.setEncoding('utf8'); r.on('data', c => { t += c; if (t.length > 4e7) q.destroy(); }); r.on('end', () => { try { done(JSON.parse(t)); } catch { done({ error: 'По этому адресу нет класса' }); } }); }); q.on('timeout', () => q.destroy()); q.on('error', () => done({ error: 'Компьютер преподавателя не отвечает. Результаты сохранены и уйдут, когда связь появится.' })); q.end(d); }); }
+module.exports = { createClass, find, sync, addresses, PORT };

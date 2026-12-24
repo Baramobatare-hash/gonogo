@@ -1,0 +1,24 @@
+{
+  "name": "gonogo",
+  "productName": "GoNoGo",
+  "version": "1.1.0",
+  "description": "GoNoGo by FIGI6 — 3D-тренажёр осмотрщика-ремонтника вагонов",
+  "author": "FIGI6",
+  "repo": "Baramobatare-hash/gonogo",
+  "main": "main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build": "node scripts/build.mjs",
+    "one": "node scripts/one.mjs"
+  },
+  "dependencies": {
+    "velopack": "1.2.161"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "esbuild": "^0.28.2",
+    "resedit": "^3.1.1"
+  }
+}

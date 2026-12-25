@@ -9,7 +9,7 @@
 <meta property="og:title" content="GoNoGo — 3D-тренажёр осмотрщика вагонов">
 <meta property="og:description" content="Найди неисправность раньше, чем вагон уйдёт в поезд.">
 <meta property="og:image" content="https://baramobatare-hash.github.io/gonogo/img/cover.jpg">
-<meta name="theme-color" content="#5f2c22">
+<meta name="theme-color" content="#141c26">
 <link rel="icon" href="img/icon.png">
 <style>
 @font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(app/fonts/onest-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
@@ -18,46 +18,40 @@
 @font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(app/fonts/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(app/fonts/oswald-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
 @font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(app/fonts/oswald-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-:root{--paint:#6d3428;--deep:#4a2119;--chalk:#f4f6f3;--field:#dfe4e1;--ink:#1b2220;--mut:#4d5855;--sun:#f3c332;--go:#1f7a4c;--no:#b3361f}
-*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font:400 18px/1.55 Onest,"Segoe UI",sans-serif;color:var(--ink);background:var(--field)}img{display:block;max-width:100%}a{color:inherit}
-.in{width:min(1240px,100% - 48px);margin-inline:auto}h1,h2,.st{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.08}h2{font-size:clamp(32px,4vw,52px);text-wrap:balance}
-button,.bt{font:600 17px/1.2 Onest,"Segoe UI",sans-serif;border:0;cursor:pointer;text-decoration:none;display:inline-block;padding:16px 24px;border-radius:4px}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-.sun{background:var(--sun);color:var(--ink)}.sun:hover{background:#ffd453}.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.line:hover{background:rgba(255,255,255,.12)}
-
-/* борт вагона: гофры листа и надписи трафаретом */
-.side{color:var(--chalk);background-color:var(--paint);background-image:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 2px,rgba(0,0,0,.09) 2px 9px,transparent 9px 118px,rgba(255,255,255,.07) 118px 122px,transparent 122px 128px);border-bottom:14px solid var(--deep)}
-.top{display:flex;align-items:center;gap:28px;padding:22px 0}.top .st{font-size:28px;margin-right:auto}.top a{text-underline-offset:5px}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start;padding:44px 0 72px}.hero h1{font-size:clamp(46px,6.2vw,92px);line-height:1}.hero .lead{font-size:20px;max-width:34ch;margin:26px 0 30px}.act{display:flex;flex-wrap:wrap;gap:12px}.note{margin-top:14px;font-size:16px;color:#ecd9d2}
-.tr{margin-top:44px;font-size:23px;line-height:1.28}.tr span{display:block}
-.chk{background:var(--ink);border-radius:4px;overflow:hidden}.chk figure{position:relative;aspect-ratio:16/10;overflow:hidden}.chk img{width:100%;height:100%;object-fit:cover}
-.chk .q{padding:20px 22px 24px}.chk .q p{min-height:3.1em}.chk .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.two button{color:#fff;font-size:20px;padding:18px 12px}.two .g{background:var(--go)}.two .g:hover{background:#26935c}.two .n{background:var(--no)}.two .n:hover{background:#cb4329}
-.mark{position:absolute;border:4px solid var(--sun);border-radius:50%;transform:translate(-50%,-50%);aspect-ratio:1;box-shadow:0 0 0 999px rgba(10,14,13,.38)}.vr{font-weight:600}.vr.ok{color:#8fe0b0}.vr.bad{color:#ffb39f}
-
-.can{padding:96px 0 104px}.can h2{max-width:17ch}.tabs{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;margin-top:44px;align-items:start}.tl button{display:block;width:100%;text-align:left;background:none;color:var(--ink);padding:18px 0;border-radius:0;border-top:2px solid #b9c2be;font-size:21px}.tl button:hover{color:var(--paint)}.tl button[aria-selected=true]{border-top-color:var(--paint)}.tl p{padding:0 0 22px;color:var(--mut);max-width:38ch}.tabs img{height:auto;border-radius:4px;aspect-ratio:16/9;width:100%;object-fit:cover}
-.tch{background:var(--chalk);padding:88px 0}.tch .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}.tch dl{display:grid;gap:22px}.tch dt{font-weight:600;font-size:20px}.tch dd{margin:4px 0 0;color:var(--mut);max-width:60ch}
-.get{position:relative;color:var(--chalk);background:#1b2220 url(img/logs.webp) center/cover}.get::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,24,22,.93) 0 42%,rgba(18,24,22,.35) 80%)}.get .in{position:relative;padding:104px 0 112px}.get p{max-width:46ch;margin-top:18px}.get .act{margin-top:30px}.get details{margin-top:30px;max-width:56ch}.get summary{cursor:pointer;font-weight:600}.get details p{margin-top:8px}
-footer{background:var(--ink);color:#c6cfcb;padding:34px 0;font-size:16px}footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:70ch}
-@media(max-width:900px){.hero,.tabs,.tch .in{grid-template-columns:minmax(0,1fr);gap:36px}.hero{padding:20px 0 52px}.top{gap:18px;font-size:16px}.tr{margin-top:30px;font-size:20px}.tabs .pic{order:-1}.can,.tch{padding:64px 0}.get::before{background:rgba(18,24,22,.84)}.get .in{padding:72px 0}}
-@media(max-width:520px){body{font-size:17px}.in{width:calc(100% - 36px)}.act .bt{width:100%;text-align:center}.top a:first-of-type{display:none}}
+:root{color-scheme:dark;--bg:#141c26;--pan:#1c2733;--line:#31404f;--text:#e6ebf0;--mut:#a6b3c0;--lamp:#efbb62;--go:#2b7a57;--no:#9c4536}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;background:var(--bg)}body{font:400 18px/1.6 Onest,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}img{display:block;max-width:100%}a{color:inherit;text-underline-offset:5px}
+.in{width:min(1200px,100% - 48px);margin-inline:auto}h1,h2,.st{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.1}h2{font-size:clamp(30px,3.6vw,46px);text-wrap:balance}
+button,.bt{font:600 17px/1.2 Onest,"Segoe UI",sans-serif;border:0;cursor:pointer;text-decoration:none;display:inline-block;padding:16px 24px;border-radius:8px}:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.sun{background:var(--lamp);color:#1c1508}.sun:hover{background:#f7ca7c}.line{background:rgba(20,28,38,.45);color:inherit;box-shadow:inset 0 0 0 1px #71808f}.line:hover{background:#2a3846}
+/* вагон в сумерках, низ кадра переходит в цвет страницы */
+.hero{position:relative;min-height:min(860px,96vh);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(20,28,38,.35),transparent 22%,transparent 62%,var(--bg) 99%),linear-gradient(90deg,rgba(20,28,38,.78),rgba(20,28,38,.30) 42%,transparent 62%),url(img/hero.webp) 62% 40%/cover}
+.top{display:flex;align-items:center;gap:28px;padding:24px 0}.top .st{font-size:27px;margin-right:auto}.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+.hero main{margin-block:auto;padding:40px 0 110px}.hero h1{font-size:clamp(46px,6.4vw,88px)}.hero .lead{font-size:20px;max-width:34ch;margin:22px 0 30px}.act{display:flex;flex-wrap:wrap;gap:12px}.note{margin-top:14px;font-size:16px;color:#c3ced8;max-width:52ch}
+.try{padding:24px 0 104px}.try .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}.try figure{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:10px}.try img{width:100%;height:100%;object-fit:cover;filter:brightness(.86)}
+.try .q p{margin:18px 0 22px;min-height:6.4em;color:var(--mut);max-width:38ch}.try .q p b{color:var(--text);font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px}.two button{padding:18px 12px}.two .g,.two .n{color:#fff}.two .g{background:var(--go)}.two .g:hover{background:#338f66}.two .n{background:var(--no)}.two .n:hover{background:#b45342}.two .sun{grid-column:1/-1}
+.mark{position:absolute;border:3px solid var(--lamp);border-radius:50%;transform:translate(-50%,-50%);aspect-ratio:1;box-shadow:0 0 0 999px rgba(12,18,25,.5)}.vr.ok{color:#86d3ae!important}.vr.bad{color:#f0a28f!important}
+.can{padding:88px 0 96px;background:var(--pan)}.tabs{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;margin-top:40px;align-items:start}.tl button{display:block;width:100%;text-align:left;background:none;color:var(--mut);padding:18px 0;border-radius:0;border-top:1px solid var(--line);font-size:20px}.tl button:hover{color:var(--text)}.tl button[aria-selected=true]{color:var(--text);border-top-color:var(--lamp)}.tl p{padding:0 0 22px;color:var(--mut);max-width:38ch}.tabs img{height:auto;border-radius:10px;aspect-ratio:16/9;width:100%;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.tr{display:flex;flex-wrap:wrap;gap:10px 44px;margin-top:56px;font-size:24px;color:#c9d3dc}
+.tch{padding:92px 0}.tch .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}.tch dl{display:grid;grid-template-columns:1fr 1fr;gap:34px 44px}.tch dt{font-weight:600;font-size:20px}.tch dd{margin:4px 0 0;color:var(--mut)}
+.get{background:linear-gradient(180deg,var(--bg),transparent 30%,transparent 70%,var(--bg)),linear-gradient(90deg,var(--bg) 14%,rgba(20,28,38,.72) 48%,rgba(20,28,38,.1)),url(img/logs.webp) center 55%/cover}.get .in{padding:120px 0 130px}.get p{max-width:46ch;margin-top:16px}.get .act{margin-top:30px}.get details{margin-top:28px;max-width:56ch}.get summary{cursor:pointer;font-weight:600}
+footer{color:var(--mut);padding:30px 0 40px;font-size:16px}footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:70ch}
+@media(max-width:900px){.try .in,.tabs,.tch .in{grid-template-columns:minmax(0,1fr);gap:28px}.hero{min-height:0;background:linear-gradient(180deg,rgba(20,28,38,.2),transparent 20%,rgba(20,28,38,.55) 40%,var(--bg) 62%),url(img/hero.webp) 66% 0/auto 62% no-repeat,var(--bg)}.hero main{padding:200px 0 64px}.try{padding-bottom:72px}.try .q p{min-height:0}.tabs .pic{order:-1}.can,.tch{padding:64px 0}.get .in{padding:90px 0}.get{background:linear-gradient(180deg,var(--bg),rgba(20,28,38,.78) 25%,rgba(20,28,38,.78) 75%,var(--bg)),url(img/logs.webp) center/cover}}
+@media(max-width:560px){body{font-size:17px}.in{width:calc(100% - 36px)}.act .bt{width:100%;text-align:center}.top a:first-of-type{display:none}.tch dl{grid-template-columns:1fr;gap:24px}.tr{font-size:20px;gap:6px 28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="side"><div class="in">
-  <header class="top"><span class="st">GoNoGo</span><a href="#can">Что внутри</a><a href="#get">Скачать</a></header>
-  <main class="hero">
-    <div>
-      <h1>Годен или<br>не годен?</h1>
-      <p class="lead">GoNoGo — 3D-тренажёр осмотрщика вагонов. Ошибиться здесь можно, на путях нельзя.</p>
-      <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/latest">Скачать для Windows</a><a class="bt line" href="app/">Открыть в браузере</a></div>
-      <p class="note" data-ver>Бесплатно, Windows 10 и 11</p>
-      <p class="tr st" aria-label="Что есть в программе"><span>Вагонов 19</span><span>Уроков 36</span><span>Неисправн. 115</span><span>Гружёных случаев 8</span></p>
-    </div>
-    <section class="chk" aria-label="Проверьте себя"><figure><img id="qi" src="img/q1.webp" alt="" width="1280" height="720"></figure><div class="q"><p id="qt" aria-live="polite"></p><div class="two" id="qb"></div></div></section>
-  </main>
-</div></div>
+<div class="hero"><header class="in top"><span class="st">GoNoGo</span><a href="#can">Что внутри</a><a href="#get">Скачать</a></header>
+<main class="in">
+  <h1>Годен или<br>не годен?</h1>
+  <p class="lead">3D-тренажёр осмотрщика вагонов. Ошибиться здесь можно, на путях нельзя.</p>
+  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-Setup-1.5.0.exe">Скачать для Windows</a><a class="bt line" href="app/">Открыть в браузере</a></div>
+  <p class="note" data-ver aria-live="polite">Бесплатно, Windows 10 и 11. Версия 1.5.0, 154 МБ</p>
+</main></div>
 
-<section class="can" id="can"><div class="in"><h2>Вагон можно обойти, открыть и сломать</h2><div class="tabs"><div class="tl" role="tablist" id="tl"></div><div class="pic"><img id="ti" src="img/ui_hands.webp" alt="" width="1600" height="900"></div></div></div></section>
+<section class="try" aria-label="Проверьте себя"><div class="in"><figure><img id="qi" src="img/q1.webp" alt="" width="1280" height="720"></figure><div class="q"><h2>Проверьте свой глаз</h2><p id="qt" aria-live="polite"></p><div class="two" id="qb"></div></div></div></section>
+
+<section class="can" id="can"><div class="in"><h2>Вагон можно обойти, открыть и сломать</h2><div class="tabs"><div class="tl" role="tablist" id="tl"></div><div class="pic"><img id="ti" src="img/ui_hands.webp" alt="" width="1600" height="900"></div></div><p class="tr st"><span>19 вагонов</span><span>36 уроков</span><span>115 видов неисправностей</span><span>8 случаев с грузом</span></p></div></section>
 
 <section class="tch"><div class="in"><h2>Преподавателю</h2><dl>
   <div><dt>Класс по локальной сети</dt><dd>Ученики подключаются по коду, интернет не нужен. Видно, кто что сдал и где ошибся.</dd></div>
@@ -67,12 +61,12 @@ footer{background:var(--ink);color:#c6cfcb;padding:34px 0;font-size:16px}footer 
 </dl></div></section>
 
 <section class="get" id="get"><div class="in"><h2>Скачать GoNoGo</h2><p>Программа обновляется сама и докачивает только то, что изменилось.</p>
-  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/latest">Скачать для Windows</a><a class="bt line" data-one href="https://github.com/Baramobatare-hash/gonogo/releases/latest">Скачать одним файлом для браузера</a></div>
-  <p class="note" data-ver></p>
+  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-Setup-1.5.0.exe">Скачать для Windows</a><a class="bt line" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-1.5.0.html">Скачать одним файлом для браузера</a></div>
+  <p class="note" data-ver>Версия 1.5.0, 154 МБ</p>
   <details><summary>Windows предупреждает о неизвестном издателе</summary><p>У программы пока нет платной цифровой подписи, поэтому Windows осторожничает. Нажмите «Подробнее», затем «Выполнить в любом случае».</p></details>
 </div></section>
 
-<footer><div class="in"><p>Это учебный тренажёр. Он не заменяет действующие инструкции и инструктаж по охране труда.</p><a href="https://github.com/Baramobatare-hash/gonogo/releases">Все версии</a></div></footer>
+<footer><div class="in"><p>Это учебный тренажёр. Он не заменяет действующие инструкции и инструктаж по охране труда.</p></div></footer>
 
 <script>
 const $ = q => document.querySelector(q), $$ = q => document.querySelectorAll(q);
@@ -85,23 +79,20 @@ const Q = [
   { i: 'q5', a: 'Полувагон с углём.', t: 0, x: 'Под люком куча угля: крышка прижата неплотно и на ходу может открыться.', m: [54, 80, 26] }];
 let k = 0, ok = 0;
 function ask() {
-  const q = Q[k]; document.querySelectorAll('.mark').forEach(e => e.remove()); $('#qi').src = `img/${q.i}.webp`; $('#qi').alt = q.a; $('#qt').textContent = q.a + ' Что скажете?';
+  const q = Q[k]; document.querySelectorAll('.mark').forEach(e => e.remove()); $('#qi').src = `img/${q.i}.webp`; $('#qi').alt = q.a; $('#qt').innerHTML = `<b>${q.a}</b><br>Годен вагон к отправлению или нет?`;
   $('#qb').innerHTML = '<button class="g">Годен</button><button class="n">Не годен</button>'; $$('#qb button').forEach((b, i) => b.onclick = () => done(q, i ? 0 : 1)); if (Q[k + 1]) new Image().src = `img/${Q[k + 1].i}.webp`;
 }
 function done(q, a) {
-  const g = a === q.t; if (g) ok++; if (q.m) { const e = document.createElement('i'); e.className = 'mark'; e.style.cssText = `left:${q.m[0]}%;top:${q.m[1]}%;width:${q.m[2]}%`; $('.chk figure').append(e); }
-  $('#qt').innerHTML = `<span class="vr ${g ? 'ok' : 'bad'}">${g ? 'Верно.' : q.t ? 'Забраковали зря.' : 'Пропустили.'}</span> ${q.x}`; const last = k === Q.length - 1;
-  $('#qb').innerHTML = `<button class="sun" style="color:inherit;grid-column:1/-1">${last ? `Ваш счёт: ${ok} из ${Q.length}. Пройти ещё раз` : 'Следующая деталь'}</button>`; const b = $('#qb button'); b.style.color = '#1b2220'; b.onclick = () => { k = last ? 0 : k + 1; if (last) ok = 0; ask(); }; b.focus({ preventScroll: true });
+  const g = a === q.t; if (g) ok++; if (q.m) { const e = document.createElement('i'); e.className = 'mark'; e.style.cssText = `left:${q.m[0]}%;top:${q.m[1]}%;width:${q.m[2]}%`; $('.try figure').append(e); }
+  $('#qt').innerHTML = `<b class="vr ${g ? 'ok' : 'bad'}">${g ? 'Верно.' : q.t ? 'Забраковали зря.' : 'Пропустили.'}</b><br>${q.x}`; const last = k === Q.length - 1;
+  $('#qb').innerHTML = `<button class="sun" >${last ? `Ваш счёт: ${ok} из ${Q.length}. Пройти ещё раз` : 'Следующая деталь'}</button>`; const b = $('#qb button'); b.onclick = () => { k = last ? 0 : k + 1; if (last) ok = 0; ask(); }; b.focus({ preventScroll: true });
 }
 ask();
 const T = [['Работать руками', 'Открыть концевой кран, покрутить авторегулятор, найти причину саморасцепа и собрать механизм заново.', 'ui_hands'], ['Осматривать гружёные', 'Уголь, трубы, лес и контейнеры. Вагон оседает на пружинах, увязки рвутся, груз съезжает.', 'ui_laden'], ['Видеть, куда идёт воздух', 'Схема тормоза живая: поверните кран машиниста и посмотрите, что сделает цилиндр.', 'ui_air'], ['Учиться по порядку', 'Уроки, сигналы, нештатные ситуации, смена на ПТО. Ошибки сами возвращаются на повторение.', 'ui_lessons']];
 function tab(n) { $('#tl').innerHTML = T.map((t, i) => `<button role="tab" aria-selected="${i === n}" data-i="${i}">${t[0]}</button>${i === n ? `<p>${t[1]}</p>` : ''}`).join(''); $('#ti').src = `img/${T[n][2]}.webp`; $('#ti').alt = 'Экран программы: ' + T[n][0].toLowerCase(); $$('#tl button').forEach(b => b.onclick = () => { tab(+b.dataset.i); $(`#tl [data-i="${b.dataset.i}"]`).focus(); }); }
 tab(0);
-// ссылка сразу на установщик последней версии; если GitHub не ответил, остаётся страница выпуска
-fetch('https://api.github.com/repos/Baramobatare-hash/gonogo/releases/latest').then(r => r.ok ? r.json() : Promise.reject()).then(r => {
-  const f = re => (r.assets || []).find(a => re.test(a.name)), e = f(/^GoNoGo-Setup.*\.exe$/), h = f(/^GoNoGo-[\d.]+\.html$/), mb = a => Math.round(a.size / 1048576), v = r.tag_name.replace('v', '');
-  if (e) { $$('[data-dl]').forEach(a => a.href = e.browser_download_url); $$('[data-ver]').forEach(p => p.textContent = `Бесплатно, Windows 10 и 11. Версия ${v}, ${mb(e)} МБ`); } if (h) $('[data-one]').href = h.browser_download_url;
-}).catch(() => { });
+// файл качается сразу, страница остаётся на месте; версию в ссылках подставляет сборка сайта
+$$('[data-dl]').forEach(a => a.onclick = () => { const n = a.closest('.hero,.get').querySelector('.note'), exe = /exe$/.test(a.href); n.textContent = exe ? 'Загрузка началась. Когда закончится, откройте файл из папки «Загрузки». Если Windows предупредит об издателе, нажмите «Подробнее», затем «Выполнить в любом случае».' : 'Загрузка началась. Откройте скачанный файл в Chrome или Edge.'; });
 </script>
 </body>
 </html>

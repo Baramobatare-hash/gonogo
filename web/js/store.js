@@ -10,6 +10,8 @@ const Store = (() => {
   addEventListener('beforeunload', put);
   let pack = null; try { pack = JSON.parse((nat && nat.loadPack ? nat.loadPack() : localStorage.getItem('osm-pack-v1')) || 'null'); } catch { } pack = { v: '', qs: [], notes: {}, photos: {}, ...(pack || {}) };
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), subs = [];
+  // записи осмотров тяжёлые: держим только последние
+  const thin = (R, n) => { for (let i = R.length - 1; i >= 0; i--) if (R[i].tr && --n < 0) delete R[i].tr; };
   const S = {
     get pack() { return pack; },
     setPack(p, mine) { const old = pack; pack = { qs: [], notes: {}, photos: {}, ...p }; if (mine) pack.v = id(); try { const j = JSON.stringify(pack); nat && nat.savePack ? nat.savePack(j) : localStorage.setItem('osm-pack-v1', j); window.Norms && Norms.apply(); return true; } catch { if (mine) pack = old; return false; } },
@@ -17,14 +19,14 @@ const Store = (() => {
     weak(R) { const M = new Map(); for (const r of R.slice(-60)) { for (const t of r.miss || []) if (CODE[t] || /^(Колодка|Нет чеки)/.test(t)) M.set(t, (M.get(t) || 0) + 1); for (const t of r.hit || []) if (M.has(t)) M.set(t, M.get(t) - .7); } return [...M].filter(x => x[1] > .25).sort((a, b) => b[1] - a[1]); },
     s, id, save, put, get: k => s[k], set(k, v) { s[k] = v; save(); S.fire(); }, on: f => subs.push(f), fire: () => subs.forEach(f => f()),
     get teacher() { return s.role === 'teacher'; },
-    add(r) { if (window.Shift && Shift.on) return Shift.take({ ...r }); const x = { id: id(), ts: Date.now(), uid: s.uid, name: s.name || 'Без имени', ...r }; s.recs.push(x); if (window.Rev) Rev.note(x); if (s.recs.length > 1500) s.recs.splice(0, s.recs.length - 1500); if (S.teacher && S.g) S.g.res.push({ ...x }); save(); S.fire(); return x; },
+    add(r) { if (window.Shift && Shift.on) return Shift.take({ ...r }); const x = { id: id(), ts: Date.now(), uid: s.uid, name: s.name || 'Без имени', ...r }; s.recs.push(x); thin(s.recs, 12); if (window.Rev) Rev.note(x); if (s.recs.length > 1500) s.recs.splice(0, s.recs.length - 1500); if (S.teacher && S.g) S.g.res.push({ ...x }); save(); S.fire(); return x; },
     lesson(k) { s.lessons[k] = Date.now(); save(); },
     // ---- группы преподавателя
     get g() { return s.groups.find(g => g.id === s.active) || s.groups[0] || null; },
     newGroup(name) { const g = { id: id(), name, code: String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000), st: [], tasks: [], res: [] }; s.groups.push(g); s.active = g.id; save(); return g; },
     student(g, uid, name) { const n = name.trim().toLowerCase(); let u = g.st.find(x => x.uid === uid) || g.st.find(x => !x.uid && x.name.trim().toLowerCase() === n); if (!u) { u = { uid, name }; g.st.push(u); } u.uid = uid; u.name = name; return u; },
     // пакет от ученика: по сети или файлом
-    take(p) { const g = s.groups.find(x => x.id === p.group) || S.g; if (!g || !p.uid) return 0; const u = S.student(g, p.uid, p.name || 'Без имени'); for (const b of Array.isArray(p.bugs) ? p.bugs : []) if (b && b.id && b.t && !(s.bugs ||= []).some(x => x.id === b.id)) s.bugs.push({ id: String(b.id), ts: +b.ts || Date.now(), w: String(b.w || ''), t: String(b.t), by: u.name }); u.seen = Date.now(); u.doing = p.doing || ''; let n = 0; const have = new Set(g.res.map(r => r.id)); for (const r of p.recs || []) if (r && r.id && !have.has(r.id)) { g.res.push({ ...r, uid: p.uid, name: u.name }); n++; } if (g.res.length > 20000) g.res.splice(0, g.res.length - 20000); return n; },
+    take(p) { const g = s.groups.find(x => x.id === p.group) || S.g; if (!g || !p.uid) return 0; const u = S.student(g, p.uid, p.name || 'Без имени'); for (const b of Array.isArray(p.bugs) ? p.bugs : []) if (b && b.id && b.t && !(s.bugs ||= []).some(x => x.id === b.id)) s.bugs.push({ id: String(b.id), ts: +b.ts || Date.now(), w: String(b.w || ''), t: String(b.t), by: u.name }); u.seen = Date.now(); u.doing = p.doing || ''; let n = 0; const have = new Set(g.res.map(r => r.id)); for (const r of p.recs || []) if (r && r.id && !have.has(r.id)) { g.res.push({ ...r, uid: p.uid, name: u.name }); n++; } { const L = g.res.filter(r => r.uid === p.uid); thin(L, 6); } if (g.res.length > 20000) g.res.splice(0, g.res.length - 20000); return n; },
     state(g, u, t) {
       const R = g.res.filter(r => u.uid && r.uid === u.uid && r.task === t.id), D = R.filter(r => /^ВУ-/.test(r.mode)).sort((a, b) => b.ok / b.total - a.ok / a.total)[0], A = R.filter(r => !/^ВУ-/.test(r.mode)).sort((a, b) => (a.viol || 0) - (b.viol || 0) || b.ok / b.total - a.ok / a.total || a.wrong - b.wrong), r = A[0]; let st = 'Не начал';
       if (r) { const p = r.ok / r.total * 100 >= (t.pass ?? 80); st = r.viol ? 'Нарушение' : !p ? 'Пересдача' : t.doc && !(D && D.ok / D.total >= .8) ? 'Ждём справку' : 'Сдал'; } else if (u.doing === t.id && Date.now() - (u.seen || 0) < 90e3) st = 'Проходит'; else if (t.due && t.due < today()) st = 'Просрочено';
@@ -38,12 +40,12 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // ---- связь: класс в сети у преподавателя, отправка результатов у ученика
 const Net = (() => {
   const nat = window.native || null, s = Store.s; let web = false, st = { on: false, text: '' };
-  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, wx: t.wx, sc: t.sc, lvl: t.lvl, load: t.load, short: t.short, guard: t.guard, to: t.to });
+  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, wx: t.wx, sc: t.sc, lvl: t.lvl, load: t.load, cg: t.cg, intro: t.intro, short: t.short, guard: t.guard, to: t.to });
   async function publish() { if (!nat || !Store.teacher) return; const g = Store.g; if (s.open && g) { const r = await nat.open({ id: g.id, name: g.name, teacher: s.name, code: g.code, tasks: g.tasks.filter(t => !t.off).map(clean), pack: Store.pack }); st = r; } else { await nat.close(); st = { on: false }; } Store.fire(); }
   async function inbox() { const L = await nat.inbox(); if (!L.length) return; for (const p of L) Store.take(p); Store.put(); await nat.ack(L.map(p => p.key)); Store.fire(); }
   const can = () => web || (nat && s.host);
   async function sync() {
-    if (Store.teacher || !can() || !s.code) return st; const recs = s.recs.filter(r => !r.sent).slice(0, 60), bugs = (s.bugs || []).filter(b => !b.sent).slice(0, 30), a = window.APP, body = { code: s.code, uid: s.uid, name: s.name || 'Без имени', doing: (a && a.task && a.task.id) || '', recs, bugs, pack: Store.pack.v };
+    if (Store.teacher || !can() || !s.code) return st; let room = 25e4; const recs = s.recs.filter(r => !r.sent).slice(0, 60).filter(r => (room -= 600 + (r.tr || '').length) > 0), bugs = (s.bugs || []).filter(b => !b.sent).slice(0, 30), a = window.APP, body = { code: s.code, uid: s.uid, name: s.name || 'Без имени', doing: (a && a.task && a.task.id) || '', recs, bugs, pack: Store.pack.v };
     try { const r = web ? await (await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json() : await nat.sync(s.host, body); if (r.error) { st = { on: false, text: r.error }; } else { recs.forEach(x => x.sent = 1); if (r.bugs) bugs.forEach(x => x.sent = 1); if (r.pack) Store.setPack(r.pack); const j = JSON.stringify(r.tasks); if (JSON.stringify(s.tasks) !== j || s.group !== r.group || s.gid !== r.id) { const files = s.tasks.filter(t => t.file && !r.tasks.some(q => q.id === t.id)); s.tasks = [...r.tasks, ...files]; s.group = r.group; s.gid = r.id; } Store.save(); st = { on: true, text: `Подключено: ${r.teacher || 'преподаватель'}, группа ${r.group}` }; } } catch { st = { on: false, text: 'Компьютер преподавателя не отвечает. Результаты сохранены и уйдут, когда связь появится.' }; }
     Store.fire(); return st;
   }

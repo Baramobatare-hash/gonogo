@@ -45,24 +45,26 @@ footer{color:var(--mut);padding:30px 0 40px;font-size:16px}footer .in{display:fl
 <main class="in">
   <h1>Годен или<br>не годен?</h1>
   <p class="lead">3D-тренажёр осмотрщика вагонов. Ошибиться здесь можно, на путях нельзя.</p>
-  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-Setup-1.5.0.exe">Скачать для Windows</a><a class="bt line" href="app/">Открыть в браузере</a></div>
-  <p class="note" data-ver aria-live="polite">Бесплатно, Windows 10 и 11. Версия 1.5.0, 154 МБ</p>
+  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.6.0/GoNoGo-Setup-1.6.0.exe">Скачать для Windows</a><a class="bt line" href="app/">Открыть в браузере</a></div>
+  <p class="note" data-ver aria-live="polite">Бесплатно, Windows 10 и 11. Версия 1.6.0, 154 МБ</p>
 </main></div>
 
 <section class="try" aria-label="Проверьте себя"><div class="in"><figure><img id="qi" src="img/q1.webp" alt="" width="1280" height="720"></figure><div class="q"><h2>Проверьте свой глаз</h2><p id="qt" aria-live="polite"></p><div class="two" id="qb"></div></div></div></section>
 
-<section class="can" id="can"><div class="in"><h2>Вагон можно обойти, открыть и сломать</h2><div class="tabs"><div class="tl" role="tablist" id="tl"></div><div class="pic"><img id="ti" src="img/ui_hands.webp" alt="" width="1600" height="900"></div></div><p class="tr st"><span>19 вагонов</span><span>36 уроков</span><span>115 видов неисправностей</span><span>8 случаев с грузом</span></p></div></section>
+<section class="can" id="can"><div class="in"><h2>Вагон можно обойти, открыть и сломать</h2><div class="tabs"><div class="tl" role="tablist" id="tl"></div><div class="pic"><img id="ti" src="img/ui_hands.webp" alt="" width="1600" height="900"></div></div><p class="tr st"><span>19 вагонов</span><span>36 уроков</span><span>115 видов неисправностей</span><span>8 случаев с грузом</span><span>15 разборов последствий</span></p></div></section>
 
 <section class="tch"><div class="in"><h2>Преподавателю</h2><dl>
   <div><dt>Класс по локальной сети</dt><dd>Ученики подключаются по коду, интернет не нужен. Видно, кто что сдал и где ошибся.</dd></div>
   <div><dt>Задания под группу</dt><dd>Выберите вагон, неисправности, груз, погоду и сложность. Или выдайте смену на ПТО целиком.</dd></div>
+  <div><dt>Свои сценарии</dt><dd>Поставьте неисправности на вагон сами и напишите вводную. Ученик получит ровно такой вагон.</dd></div>
+  <div><dt>Повтор осмотра и карта ошибок</dt><dd>Видно, что ученик смотрел, что мерил и где прошёл мимо. Узлы, которые группа пропускает, подсвечены на вагоне.</dd></div>
   <div><dt>Билеты, ведомость, отчёт</dt><dd>Билеты с ответами печатаются, отчёт по группе выгружается в Excel.</dd></div>
   <div><dt>Свои нормы и вопросы</dt><dd>Поменяйте границы замеров под действующую инструкцию, и ученики сразу их получат.</dd></div>
 </dl></div></section>
 
 <section class="get" id="get"><div class="in"><h2>Скачать GoNoGo</h2><p>Программа обновляется сама и докачивает только то, что изменилось.</p>
-  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-Setup-1.5.0.exe">Скачать для Windows</a><a class="bt line" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.5.0/GoNoGo-1.5.0.html">Скачать одним файлом для браузера</a></div>
-  <p class="note" data-ver>Версия 1.5.0, 154 МБ</p>
+  <div class="act"><a class="bt sun" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.6.0/GoNoGo-Setup-1.6.0.exe">Скачать для Windows</a><a class="bt line" data-dl href="https://github.com/Baramobatare-hash/gonogo/releases/download/v1.6.0/GoNoGo-1.6.0.html">Скачать одним файлом для браузера</a></div>
+  <p class="note" data-ver>Версия 1.6.0, 154 МБ</p>
   <details><summary>Windows предупреждает о неизвестном издателе</summary><p>У программы пока нет платной цифровой подписи, поэтому Windows осторожничает. Нажмите «Подробнее», затем «Выполнить в любом случае».</p></details>
 </div></section>
 
@@ -88,7 +90,7 @@ function done(q, a) {
   $('#qb').innerHTML = `<button class="sun" >${last ? `Ваш счёт: ${ok} из ${Q.length}. Пройти ещё раз` : 'Следующая деталь'}</button>`; const b = $('#qb button'); b.onclick = () => { k = last ? 0 : k + 1; if (last) ok = 0; ask(); }; b.focus({ preventScroll: true });
 }
 ask();
-const T = [['Работать руками', 'Открыть концевой кран, покрутить авторегулятор, найти причину саморасцепа и собрать механизм заново.', 'ui_hands'], ['Осматривать гружёные', 'Уголь, трубы, лес и контейнеры. Вагон оседает на пружинах, увязки рвутся, груз съезжает.', 'ui_laden'], ['Видеть, куда идёт воздух', 'Схема тормоза живая: поверните кран машиниста и посмотрите, что сделает цилиндр.', 'ui_air'], ['Учиться по порядку', 'Уроки, сигналы, нештатные ситуации, смена на ПТО. Ошибки сами возвращаются на повторение.', 'ui_lessons']];
+const T = [['Работать руками', 'Открыть концевой кран, покрутить авторегулятор, найти причину саморасцепа и собрать механизм заново.', 'ui_hands'], ['Увидеть последствия', 'Пропустили неисправность? Программа покажет, что было бы дальше: нагрев буксы, излом, сход.', 'ui_after'], ['Осматривать гружёные', 'Уголь, трубы, лес и контейнеры. Вагон оседает на пружинах, увязки рвутся, груз съезжает.', 'ui_laden'], ['Видеть, куда идёт воздух', 'Схема тормоза живая: поверните кран машиниста и посмотрите, что сделает цилиндр.', 'ui_air'], ['Учиться по порядку', 'Уроки, сигналы, нештатные ситуации, смена на ПТО. Ошибки сами возвращаются на повторение.', 'ui_lessons']];
 function tab(n) { $('#tl').innerHTML = T.map((t, i) => `<button role="tab" aria-selected="${i === n}" data-i="${i}">${t[0]}</button>${i === n ? `<p>${t[1]}</p>` : ''}`).join(''); $('#ti').src = `img/${T[n][2]}.webp`; $('#ti').alt = 'Экран программы: ' + T[n][0].toLowerCase(); $$('#tl button').forEach(b => b.onclick = () => { tab(+b.dataset.i); $(`#tl [data-i="${b.dataset.i}"]`).focus(); }); }
 tab(0);
 // файл качается сразу, страница остаётся на месте; версию в ссылках подставляет сборка сайта

@@ -1,5 +1,5 @@
 // Нештатные ситуации, тренировка слуха, повторение ошибок, показ классу, QR-коды и отчёт по группе.
-const SITE = 'https://baramobatare-hash.github.io/gonogo/'; // страница программы в интернете: на неё ведут QR-коды
+const SITE = 'https://baramobatare-hash.github.io/gonogo/app/'; // страница программы в интернете: на неё ведут QR-коды
 
 // ================= Нештатные ситуации. acts — правильный порядок, traps — чего делать нельзя
 const EMERG = (() => {
@@ -191,7 +191,7 @@ PAGE.ext(({ P, on, each, esc, opt, open, home, tm, plural, wn, day, who }) => {
       <div class="paper rpt"><h2>${/^групп/i.test(g.name) ? '' : 'Группа '}${esc(g.name)}</h2><p>С ${f(from)} по ${f(to)}. Учеников: ${C.U.length}, готовы к зачёту: ${rd}. Попыток: ${C.R.length}.</p>
       ${C.U.length ? `<table class="ved"><thead><tr><th>Ученик<th>Готовность<th>Задания<th>Попыток<th>Средний результат<th>Время, мин<th>Чаще всего ошибается</thead><tbody>${C.U.map(x => `<tr><td>${esc(x.u.name)}<td><b>${x.ready ? 'Готов' : 'Не готов'}</b>${x.why ? '<br>' + esc(x.why) : ''}<td>${x.all ? `${x.done} из ${x.all}` : ''}<td>${x.n || ''}<td>${x.n ? x.avg + '%' : ''}<td>${x.min || ''}<td>${x.weak.map(esc).join('<br>')}`).join('')}</tbody></table>` : '<p>В группе пока нет учеников.</p>'}
       ${C.top.length ? `<h3>Что повторить всей группе</h3><table class="ved"><thead><tr><th>Ошибка<th>Раз<th>Учеников</thead><tbody>${C.top.map(([m, z]) => `<tr><td>${esc(m)}<td>${z.n}<td>${z.u.size}`).join('')}</tbody></table>` : ''}${C.K.length ? `<h3>По видам занятий</h3><table class="ved"><thead><tr><th>Занятие<th>Попыток<th>Средний результат</thead><tbody>${C.K.map(([m, z]) => `<tr><td>${esc(m)}<td>${z.n}<td>${Math.round(z.s / z.n)}%`).join('')}</tbody></table>` : ''}
-      <p class="fno">Готов: сдал все выданные задания, в последних пяти попытках в среднем не ниже 80% и без нарушений безопасности. Решение о допуске принимает преподаватель. GoNoGo by FIGI6</p></div>`;
+      <p class="fno">Готов: сдал все выданные задания, в последних пяти попытках в среднем не ниже 80% и без нарушений безопасности. Решение о допуске принимает преподаватель. GoNoGo</p></div>`;
     on('#bk', () => open('group')); on('#pr', () => print()); on('#d1', e => { if (e.target.value) { from = e.target.value; if (from > to) to = from; report(); } }, 'onchange'); on('#d2', e => { if (e.target.value) { to = e.target.value; if (to < from) from = to; report(); } }, 'onchange');
     on('#xl', () => saveFile(`Отчёт ${g.name} ${from} ${to}.xlsx`, xlsx([['Ученик', 'Готовность', 'Причина', 'Сдано заданий', 'Всего заданий', 'Попыток', 'Средний результат, %', 'Нарушений', 'Время, мин', 'Последнее занятие', 'Чаще всего ошибается'], ...C.U.map(x => [x.u.name, x.ready ? 'Готов' : 'Не готов', x.why, x.done, x.all, x.n, x.n ? x.avg : '', x.viol, x.min, x.last ? new Date(x.last).toLocaleDateString('ru-RU') : '', x.weak.join('; ')])], 'Отчёт')));
   }

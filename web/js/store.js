@@ -38,7 +38,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // ---- связь: класс в сети у преподавателя, отправка результатов у ученика
 const Net = (() => {
   const nat = window.native || null, s = Store.s; let web = false, st = { on: false, text: '' };
-  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, wx: t.wx, sc: t.sc, lvl: t.lvl, short: t.short, guard: t.guard, to: t.to });
+  const clean = t => ({ id: t.id, title: t.title, type: t.type, wagon: t.wagon, lesson: t.lesson, defs: t.defs, count: t.count, min: t.min, due: t.due, pass: t.pass, doc: t.doc, night: t.night, wx: t.wx, sc: t.sc, lvl: t.lvl, load: t.load, short: t.short, guard: t.guard, to: t.to });
   async function publish() { if (!nat || !Store.teacher) return; const g = Store.g; if (s.open && g) { const r = await nat.open({ id: g.id, name: g.name, teacher: s.name, code: g.code, tasks: g.tasks.filter(t => !t.off).map(clean), pack: Store.pack }); st = r; } else { await nat.close(); st = { on: false }; } Store.fire(); }
   async function inbox() { const L = await nat.inbox(); if (!L.length) return; for (const p of L) Store.take(p); Store.put(); await nat.ack(L.map(p => p.key)); Store.fire(); }
   const can = () => web || (nat && s.host);

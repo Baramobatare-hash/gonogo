@@ -13,5 +13,5 @@ const nat = path.join(app, 'node_modules', 'velopack', 'lib', 'native'); for (co
 const e = R.NtExecutable.from(fs.readFileSync(path.join(out, 'electron.exe'))), r = R.NtExecutableResource.from(e), ic = R.Data.IconFile.from(fs.readFileSync(at('icon.ico'))), g = R.Resource.IconGroupEntry.fromEntries(r.entries)[0];
 R.Resource.IconGroupEntry.replaceIconsForResource(r.entries, g.id, g.lang, ic.icons.map(i => i.data));
 const v = R.Resource.VersionInfo.fromEntries(r.entries)[0], [l] = v.getAllLanguagesForStringValues(), n = version.split('.').map(Number); v.setFileVersion(...n, 0, l.lang); v.setProductVersion(...n, 0, l.lang);
-v.setStringValues(l, { ProductName: productName, FileDescription: 'GoNoGo by FIGI6', CompanyName: author, LegalCopyright: author, OriginalFilename: productName + '.exe', InternalName: productName }); v.outputToResourceEntries(r.entries);
+v.setStringValues(l, { ProductName: productName, FileDescription: 'GoNoGo', CompanyName: author, LegalCopyright: author, OriginalFilename: productName + '.exe', InternalName: productName }); v.outputToResourceEntries(r.entries);
 r.outputResource(e); fs.writeFileSync(path.join(out, productName + '.exe'), Buffer.from(e.generate())); fs.rmSync(path.join(out, 'electron.exe')); console.log('dist/win', version);

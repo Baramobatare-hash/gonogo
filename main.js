@@ -16,7 +16,7 @@ ipcMain.handle('open', (e, i) => cls.open(i)); ipcMain.handle('close', () => cls
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => { moveOld(); updates.start();
   Menu.setApplicationMenu(null); session.defaultSession.setPermissionRequestHandler((w, p, cb) => cb(p === 'clipboard-sanitized-write'));
-  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#0f1112', title: 'GoNoGo by FIGI6', icon: path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } });
+  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#0f1112', title: 'GoNoGo', icon: path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } });
   const up = () => { if (!win.isDestroyed() && !win.isVisible()) { win.maximize(); win.show(); } }; win.once('ready-to-show', up); setTimeout(up, 5000);
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('file:')) { e.preventDefault(); if (/^https?:\/\//.test(u)) shell.openExternal(u); } });

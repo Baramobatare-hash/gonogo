@@ -1,8 +1,8 @@
 {
   "name": "gonogo",
   "productName": "GoNoGo",
-  "version": "1.4.0",
-  "description": "GoNoGo by FIGI6 — 3D-тренажёр осмотрщика-ремонтника вагонов",
+  "version": "1.5.0",
+  "description": "GoNoGo — 3D-тренажёр осмотрщика-ремонтника вагонов",
   "author": "FIGI6",
   "repo": "Baramobatare-hash/gonogo",
   "main": "main.js",

@@ -1,8 +1,10 @@
-# GoNoGo by FIGI6
+# GoNoGo
 
 3D-тренажёр осмотрщика-ремонтника вагонов: 19 грузовых вагонов, уроки, осмотр с замерами, встреча состава с ходу, проба тормозов, нештатные ситуации, ремонт, экзамен и документы.
 
-**Открыть в браузере:** https://baramobatare-hash.github.io/gonogo/
+**Сайт и скачивание:** https://baramobatare-hash.github.io/gonogo/
+
+**Открыть в браузере:** https://baramobatare-hash.github.io/gonogo/app/
 
 **Скачать:** [последняя версия](https://github.com/Baramobatare-hash/gonogo/releases/latest)
 
@@ -20,7 +22,8 @@
 - `server.js` — класс в локальной сети: порт 47800 (TCP), поиск 47801 (UDP)
 - `scripts/` — сборка: `npm ci`, `npm run build` (папка программы), `npm run one` (версия одним файлом)
 - `.github/workflows/release.yml` — выпуск версии по тегу
-- `.github/workflows/pages.yml` — размещение `web/` в интернете, туда ведут QR-коды
+- `site/` — страница программы в интернете
+- `.github/workflows/pages.yml` — размещение `site/` и `web/` в интернете, туда ведут QR-коды
 
 ## Как выпустить новую версию
 
@@ -30,3 +33,5 @@
 ## Сторонние части
 
 three.js (MIT), Electron (MIT), Velopack (MIT), шрифты Onest и Oswald (OFL).
+
+Автор: FIGI6

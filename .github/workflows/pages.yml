@@ -1,11 +1,11 @@
-# Размещает тренажёр в интернете: https://baramobatare-hash.github.io/gonogo/
-# На этот адрес ведут QR-коды. Обновляется сам, когда меняется папка web.
+# Размещает сайт: https://baramobatare-hash.github.io/gonogo/ (папка site) и тренажёр: …/gonogo/app/ (папка web).
+# QR-коды старых версий ведут на главную с параметром w, она сама перенаправляет в app/.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,9 +25,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir out && cp -r site/. out/ && cp -r web out/app
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: out
       - id: deployment
         uses: actions/deploy-pages@v4

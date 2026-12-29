@@ -106,3 +106,6 @@ dialog{max-width:640px;border:0;border-radius:16px;padding:26px;background:var(-
 .cpb .hd1{fill:#3f5a68;stroke:#87a5b5;fill-opacity:.82}.cpb .hd2{fill:#4b6a7a;stroke:#93b2c2;fill-opacity:.82}
 .three{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:700px){.mc text{font-size:34px}.wr text{font-size:24px}}
+
+.rimw canvas{display:block;width:100%;height:auto;border-radius:10px;background:#000;touch-action:none;cursor:crosshair}.rimt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.rimt button[aria-pressed=true]{background:var(--mint);color:var(--mi)}.rimh{min-height:1.5em;margin:6px 0 12px}#rimd{width:min(1100px,94vw);max-width:none}.rimo{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.rimo li{background:var(--ctl);border-radius:10px;padding:12px 14px}.rimo b{display:block;font:600 26px Oswald,sans-serif;margin-bottom:4px}
+#ra .msg{margin-top:12px}.box .btns+p{margin-top:14px}

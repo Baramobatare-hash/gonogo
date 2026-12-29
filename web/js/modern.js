@@ -26,7 +26,7 @@ function wheelset25(a, x, label, poly) { // ось РВ2Ш, шейка 150 мм,
     });
   });
 }
-function bogie25(a, v) { // v: 1 — 18-9855, 2 — 18-194-1
+function bogie25(a, v, o = {}) { // v: 1 — 18-9855, 2 — 18-194-1
   const T = v === 1; [[925, 'Кол. пара 1'], [-925, 'Кол. пара 2']].forEach(([x, l]) => wheelset25(a, x, l, !T));
   a.both(s => {
     const L = s > 0 ? 'правая сторона' : 'левая сторона', tr = mir(SFT25), ho = [SFW25, SFT25, tr];
@@ -47,13 +47,13 @@ function bogie25(a, v) { // v: 1 — 18-9855, 2 — 18-194-1
   a.ext(MAT.cast2, prof, 330, 'zy', 0, { bevel: 14, holes: [[[-600, 556], [-500, 648], [-350, 648], [-350, 462], [-470, 462]], [[600, 556], [500, 648], [350, 648], [350, 462], [470, 462]]] });
   for (const s of [-1, 1]) a.at([0, 0, s * 1040], () => a.ext(MAT.cast2, [[-184, 470], [184, 470], [298, 690], [298, 724], [-298, 724], [-298, 690]], 200, 'xy', 0, { bevel: 9 })); a.box(MAT.cast2, 440, 26, 1500, 0, 742, 0);
   const rb = T ? 180 : 177; a.part('bowl'); a.lat(MAT.cast2, [[33, 770], [33, Y_CP - 4], [rb, Y_CP - 4], [rb, Y_CP + 34], [rb + 34, Y_CP + 34], [rb + 50, 770]].reverse(), 'y', 0, 0, 0, 64); a.lat(MAT.steel, [[rb - 7, Y_CP - 6], [rb + 2, Y_CP - 6], [rb + 2, Y_CP + 36], [rb - 7, Y_CP + 36], [rb - 7, Y_CP - 6]], 'y', 0, 0, 0, 64); a.add(MAT.bright, new THREE.RingGeometry(34, rb - 8, 64).rotateX(-Math.PI / 2), TRS(0, Y_CP - 3, 0));
-  a.part('kingpin'); a.cyl(MAT.steel, 27, 300, 'y', 0, 820, 0);
-  a.both(s => {
-    const L = s > 0 ? 'правый' : 'левый', z = 762; a.part('ccsb', L); a.box(MAT.cast2, 400, 20, 150, 0, 752, z); for (const x of [-1, 1]) a.box(MAT.cast2, 18, 66, 130, x * 134, 792, z); for (const q of [-1, 1]) a.box(MAT.cast2, 286, 66, 12, 0, 792, z + q * 62); if (!T) a.cyl(MAT.steel, 38, 96, 'z', 78, 802, z);
+  a.part('kingpin'); a.cyl(MAT.steel, 27, o.mid ? 230 : 300, 'y', 0, o.mid ? 795 : 820, 0);
+  a.both(s => { for (const z of o.mid ? [670, 850] : [762]) { // у средней тележки сочленённого вагона по два скользуна с каждой стороны
+    const L = (s > 0 ? 'правый' : 'левый') + (o.mid ? z > 700 ? ' наружный' : ' внутренний' : ''); a.part('ccsb', L); a.box(MAT.cast2, 400, 20, 150, 0, 752, z); for (const x of [-1, 1]) a.box(MAT.cast2, 18, 66, 130, x * 134, 792, z); for (const q of [-1, 1]) a.box(MAT.cast2, 286, 66, 12, 0, 792, z + q * 62); if (!T) a.cyl(MAT.steel, 38, 96, 'z', 78, 802, z);
     a.part('ccsbbolt', L); for (const x of [-172, 172]) a.bolt(MAT.steel, 21, 'y', x, 772, z);
     a.part('ccsbspring', L); for (const x of T ? [-72, 0, 72] : [-60]) { if (T) { a.coil(MAT.spring, 27, 6, 72, 4.4, x, 764, z); a.coil(MAT.spring, 15, 4, 72, 6, x, 764, z); } else a.box(MAT.rubber, 120, 66, 96, x + 8, 797, z); }
     a.part('ccsbcap', L); if (T) { a.box(MAT.cast2, 246, 26, 108, 0, 855, z); for (const q of [-1, 1]) a.box(MAT.cast2, 246, 34, 10, 0, 830, z + q * 50); a.box(MAT.bright, 224, 2, 92, 0, 869, z); } else { a.box(MAT.steel, 142, 34, 104, -52, 848, z); a.box(MAT.bright, 128, 5, 92, -52, 867.5, z); }
-  });
+  } });
   bogieBrake(a, 925, 0);
 }
 const bogie9855 = a => bogie25(a, 1), bogie194 = a => bogie25(a, 2);

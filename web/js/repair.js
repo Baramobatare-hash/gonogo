@@ -89,8 +89,8 @@ function Repair(X) { // X — доступ к сцене приложения
     p.rem = false; p.slot = null; p.moving = true; log((isNew ? 'Поставить новую: ' : 'Поставить: ') + nm(p), REP[p.key][0]); settle(); X.paint();
   }
   function doLift(on) {
-    S.lift = on ? 1 : 0; log(on ? 'Закрепить вагон, отсоединить главные тяги, поднять кузов на домкратах' : 'Опустить кузов, соединить главные тяги', 'Домкраты 4 шт.');
-    if (on && !jacks) { const a = new Asm(), w = X.W(), h = w.spec.base / 2; a.part('j'); a.ends(() => a.both(() => { for (const z of [1860]) { a.box(MAT.yellow, 150, 2700, 150, h + 0, 1135, z); a.box(MAT.dark, 700, 60, 600, h, -180, z + 120); a.cyl(MAT.bright, 34, 2500, 'y', h, 1200, z - 110); a.box(MAT.red, 260, 120, 640, h, 2310, z - 330); a.box(MAT.cast, 220, 260, 260, h, 2500, z); } })); jacks = new THREE.Group(); a.done().parts[0].meshes.forEach(q => { const m = new THREE.Mesh(q.geo, q.mat); m.castShadow = true; jacks.add(m); }); X.root().add(jacks); }
+    S.lift = on ? 1 : 0; log(on ? X.W().joint ? 'Закрепить вагон, отсоединить главные тяги, поднять обе секции на шести домкратах одновременно. По диагонали поднимать нельзя' : 'Закрепить вагон, отсоединить главные тяги, поднять кузов на домкратах' : 'Опустить кузов, соединить главные тяги', X.W().joint ? 'Домкраты 6 шт.' : 'Домкраты 4 шт.');
+    if (on && !jacks) { const a = new Asm(), w = X.W(), h = w.spec.base / 2; a.part('j'); const J1 = h => { for (const z of [1860]) { a.box(MAT.yellow, 150, 2700, 150, h + 0, 1135, z); a.box(MAT.dark, 700, 60, 600, h, -180, z + 120); a.cyl(MAT.bright, 34, 2500, 'y', h, 1200, z - 110); a.box(MAT.red, 260, 120, 640, h, 2310, z - 330); a.box(MAT.cast, 220, 260, 260, h, 2500, z); } }; if (w.joint) a.both(() => [12425, 500, -12425].forEach(J1)); else a.ends(() => a.both(() => J1(h))); jacks = new THREE.Group(); a.done().parts[0].meshes.forEach(q => { const m = new THREE.Mesh(q.geo, q.mat); m.castShadow = true; jacks.add(m); }); X.root().add(jacks); }
     if (jacks) jacks.visible = !!on; settle(900);
   }
   // ---- готовые планы: [действие, деталь]

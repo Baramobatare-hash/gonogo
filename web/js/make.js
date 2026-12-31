@@ -1,7 +1,7 @@
 // Свой сценарий: преподаватель сам ставит неисправности на вагон, пишет вводную, сохраняет и выдаёт группе.
 EXT.make = (() => {
   const $ = q => document.querySelector(q), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), V = () => new THREE.Vector3(), s = Store.s; let z = null, last = null;
-  const blank = () => ({ id: '', title: '', intro: '', wagon: APP.W.id, cg: APP.cargo || '', D: [], min: 20, doc: false, night: false, guard: false }), list = k => [...APP.defsOf(k), ...APP.measL(k).filter(m => !m.pass)], idx = p => APP.parts.filter(q => q.key === p.key).indexOf(p), at = d => APP.parts.filter(q => q.key === d.k)[d.i], nm = p => APP.info(p.key).n + (p.label ? ', ' + p.label : '');
+  const blank = () => ({ id: '', title: '', intro: '', wagon: APP.W.view ? 'gondola' : APP.W.id, cg: APP.cargo || '', D: [], min: 20, doc: false, night: false, guard: false }), list = k => [...APP.defsOf(k), ...APP.measL(k).filter(m => !m.pass)], idx = p => APP.parts.filter(q => q.key === p.key).indexOf(p), at = d => APP.parts.filter(q => q.key === d.k)[d.i], nm = p => APP.info(p.key).n + (p.label ? ', ' + p.label : '');
   const task = () => ({ id: '', type: 'insp', title: z.title.trim() || 'Свой сценарий', wagon: z.wagon, cg: z.cg, load: z.cg ? 1 : 0, intro: z.intro.trim(), defs: z.D.map(d => ({ k: d.k, t: d.t, i: d.i, ...(d.v != null ? { v: d.v } : {}) })), count: z.D.length, min: z.min, pass: 80, doc: !!z.doc, night: !!z.night, guard: !!z.guard, lvl: 'norm' });
   const M = {
     get z() { return z; },

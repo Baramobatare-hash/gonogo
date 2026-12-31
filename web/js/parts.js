@@ -170,7 +170,16 @@ function bogieKVZ(a) {
 
 // ---- Автосцепное устройство СА-3. Начало координат: ось зацепления, +X наружу
 const CA3 = [[-330, 85], [-200, 130], [-135, 172], [-130, 95], [-35, 60], [-12, 112], [5, 112], [80, 105], [84, 62], [58, 28], [-78, 4], [-78, -100], [12, -108], [34, -56], [95, -72], [130, -96], [130, -170], [58, -206], [-150, -206], [-300, -150], [-330, -85]].map(([x, z]) => [x, z * 1.115]);
-function coupler(a, d, sill = 175) {
+// Концевой кран с рукавом. xh, y, z — место крана от оси зацепления; len — длина рукава, 1 обычная; hz — куда по z уходит головка
+function airEnd(a, o) {
+  const { xh, y = -95, z: zh, ck = 'endcock', hk = 'hose', body = MAT.brake, grip = MAT.red, head = MAT.cast2, len = 1, hz = 100, dx = 1, label = '' } = o, q = v => y - (v + 95) * -1 * len, X = v => xh + 88 + (v - 88) * dx;
+  a.part(ck, label).axis([xh - 20, y, zh], [xh - 20, y + 95, zh]); a.cyl(body, 44, 120, 'x', xh - 20, y, zh); a.sph(body, 52, xh - 20, y, zh); a.cyl(MAT.steel, 30, 26, 'x', xh - 92, y, zh, { seg: 6 }); a.box(grip, 26, 14, 190, xh - 20, y + 59, zh - 60); a.cyl(body, 20, 50, 'y', xh - 20, y + 40, zh);
+  a.rod(body, [xh + 40, y, zh], [xh + 90, y - 25, zh], 30);
+  a.part(hk, label); const H = new THREE.CatmullRomCurve3([[X(88), y - 24, zh], [X(170), q(-190), zh + hz * .04], [X(235), q(-330), zh + hz * .2], [X(270), q(-470), zh + hz * .6], [X(330), q(-590), zh + hz]].map(p => new THREE.Vector3(...p)));
+  a.add(MAT.rubber, new THREE.TubeGeometry(H, 40, 29, 16)); for (const t of [.03, .09, .9, .96]) { const p = H.getPoint(t), q = H.getTangent(t); const e = p.clone().add(q.multiplyScalar(16)); a.rod(MAT.galv, p.toArray(), e.toArray(), 33, 18); }
+  const hx = X(330) - 330, hy = q(-590) + 590; a.ext(head, rnd([[hx + 300, hy - 660], [hx + 400, hy - 660], [hx + 430, hy - 600], [hx + 400, hy - 560], [hx + 310, hy - 575]], 20), 70, 'xy', zh + hz + 4, { bevel: 8 }); a.tor(MAT.rubber, 26, 9, 'z', hx + 370, hy - 615, zh + hz + 42);
+}
+function coupler(a, d, sill = 175, o = {}) {
   const ros = Math.max(40, Math.min(185, d - 425));
   a.at([0, Y_CPL, 0], () => {
     a.part('chead');
@@ -203,12 +212,7 @@ function coupler(a, d, sill = 175) {
     for (const z of [360, 1170]) { a.box(MAT.brake, 96, 90, 14, xu - 40, 74, z); a.box(MAT.brake, 14, 120, 90, -d + 8, 74, z); }
     a.part('unchain'); const c0 = [xu + 25, -20, 240], c1 = [-148, 62, 200], n = 11; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = c0[0] + (c1[0] - c0[0]) * t, z = c0[2] + (c1[2] - c0[2]) * t, y = c0[1] + (c1[1] - c0[1]) * t - 90 * Math.sin(Math.PI * t); a.at([x, y, z, i % 2 ? Math.PI / 2 : 0, 0, 0], () => a.at([0, 0, 0, 0, 0, 0, 1.5, .85, 1], () => a.tor(MAT.steel, 13, 4, 'z'))); }
     // Концевой кран и соединительный рукав — справа
-    const xh = -d + 90, zh = -330;
-    a.part('endcock').axis([xh - 20, -95, zh], [xh - 20, 0, zh]); a.cyl(MAT.brake, 44, 120, 'x', xh - 20, -95, zh); a.sph(MAT.brake, 52, xh - 20, -95, zh); a.cyl(MAT.steel, 30, 26, 'x', xh - 92, -95, zh, { seg: 6 }); a.box(MAT.red, 26, 14, 190, xh - 20, -36, zh - 60); a.cyl(MAT.brake, 20, 50, 'y', xh - 20, -55, zh);
-    a.rod(MAT.brake, [xh + 40, -95, zh], [xh + 90, -120, zh], 30);
-    a.part('hose'); const H = new THREE.CatmullRomCurve3([[xh + 88, -119, zh], [xh + 170, -190, zh + 4], [xh + 235, -330, zh + 20], [xh + 270, -470, zh + 60], [xh + 330, -590, zh + 100]].map(p => new THREE.Vector3(...p)));
-    a.add(MAT.rubber, new THREE.TubeGeometry(H, 40, 29, 16)); for (const t of [.03, .09, .9, .96]) { const p = H.getPoint(t), q = H.getTangent(t); const e = p.clone().add(q.multiplyScalar(16)); a.rod(MAT.galv, p.toArray(), e.toArray(), 33, 18); }
-    a.ext(MAT.cast2, rnd([[xh + 300, -660], [xh + 400, -660], [xh + 430, -600], [xh + 400, -560], [xh + 310, -575]], 20), 70, 'xy', zh + 104, { bevel: 8 }); a.tor(MAT.rubber, 26, 9, 'z', xh + 370, -615, zh + 142);
+    if (!o.noAir) airEnd(a, { xh: -d + 90, z: -330 });
   });
 }
 

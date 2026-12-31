@@ -67,7 +67,7 @@ EXT.heat = (() => {
   const none = std(0x8d9693), LV = [std(0x2f9e62, .12), std(0xd9b63a, .15), std(0xe07b2c, .2), std(0xd23b26, .3)], lv = s => { const n = s.miss + s.hit, r = s.miss / n; return r < .15 ? 0 : r < .4 ? 1 : r < .7 ? 2 : 3; }, NM = ['замечают', 'иногда пропускают', 'часто пропускают', 'почти всегда пропускают'], CL = ['#2f9e62', '#d9b63a', '#e07b2c', '#d23b26'];
   return {
     next: null,
-    start() { o = this.next; if (!o) return APP.setMode('learn'); if (o.wagon) APP.load(o.wagon); else APP.load(APP.W.id); APP.home(false, [.42, .3, 1]); APP.tint = p => { const s = o.K[p.key]; return s ? LV[lv(s)] : p.key === 'marks' ? null : none; }; document.body.classList.add('info'); this.card(); APP.dock(); },
+    start() { o = this.next; if (!o) return APP.setMode('learn'); if (o.wagon) APP.load(o.wagon); else APP.load(APP.W.view ? 'gondola' : APP.W.id); APP.home(false, [.42, .3, 1]); APP.tint = p => { const s = o.K[p.key]; return s ? LV[lv(s)] : p.key === 'marks' ? null : none; }; document.body.classList.add('info'); this.card(); APP.dock(); },
     stop() { APP.tint = null; o = null; }, tick() { }, pick() { if (o) this.card(); },
     stat: () => `<b class="wn">Карта ошибок</b><p>${esc(o ? o.title : '')}</p><button id="tq">Закрыть карту</button><button id="hw">Другой вагон</button>`,
     card() {

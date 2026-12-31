@@ -111,7 +111,7 @@ const Demo = window.Demo = (() => {
   function apply(n, first) {
     const o = cur; cur = n; if (!n) return leave(); if (!joined) { if (!out && !APP.task && (APP.mode === 'learn') && !document.querySelector('dialog[open]') && !(PAGE.cur && document.querySelector('#page').contains(document.activeElement))) return join(); return banner(); }
     if (n.pg) { if (PAGE.th !== n.pg) PAGE.theory(n.pg); const P = document.querySelector('#page'); P.scrollTop = n.sc * P.scrollHeight; return; } if (PAGE.cur) PAGE.close(); const A = APP;
-    if (!Array.isArray(n.c) || n.c.length !== 6 || !n.c.every(Number.isFinite) || !WAGONS.some(w => w.id === n.w)) return;
+    if (!Array.isArray(n.c) || n.c.length !== 6 || !n.c.every(Number.isFinite) || !anyWagon(n.w)) return;
     if (A.W.id !== n.w) { A.load(n.w); A.tree(); A.card(); A.stat(); first = true; } if (A.WX.k !== n.wx) A.WX.set(n.wx); if (first || !o || o.r !== n.r || String(o.o) !== String(n.o) || String(o.a) !== String(n.a) || o.d !== n.d || o.n !== n.n) A.set({ xray: !!n.r, off: n.o || [], acts: n.a || [], dims: !!n.d, night: !!n.n });
     if (A.exp !== n.x) A.explode(n.x); const p = A.parts[n.p] || null; if (A.sel !== p) A.pick(p); A.goTo(new THREE.Vector3(...n.c.slice(0, 3)), new THREE.Vector3(...n.c.slice(3)), first ? 0 : 220);
   }

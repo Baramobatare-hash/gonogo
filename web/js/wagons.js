@@ -15,7 +15,7 @@ function ladder(a, m, x, z, y0, y1, ax = 'z', w = 400, st = 300) {
   for (const y of [y0 + 100, y1 - 100]) for (const s of [-1, 1]) { const p = P(s * w / 2, y); a.rod(m, p, ax === 'z' ? [p[0], y, z - 90] : [x - Math.sign(x) * 90, y, p[2]], 9); }
 }
 function running(a, w) { // тележки и автосцепки по концам
-  const { base, L } = w.spec; a.ends(e => { const T = e > 0 ? 'Тележка 1' : 'Тележка 2'; a.pre = T + ' · '; a.at([base / 2, 0, 0], () => w.bogie(a)); a.pre = e > 0 ? 'Конец 1 · ' : 'Конец 2 · '; a.at([L / 2, 0, 0], () => { coupler(a, (L - (w.spec.Lc || w.spec.Lf)) / 2, 175, { noAir: !!w.air }); if (w.air) a.at([0, Y_CPL, 0], () => w.air(a, (L - w.spec.Lf) / 2)); }); a.pre = ''; }); if (w.midBogie) { a.pre = 'Тележка средняя · '; w.midBogie(a); a.pre = ''; }
+  const { base, L } = w.spec; a.ends(e => { const T = e > 0 ? 'Тележка 1' : 'Тележка 2'; a.pre = T + ' · '; a.at([base / 2, 0, 0], () => w.bogie(a)); a.pre = e > 0 ? 'Конец 1 · ' : 'Конец 2 · '; a.at([L / 2, 0, 0], () => { coupler(a, (L - (w.spec.Lc || w.spec.Lf)) / 2, 175, { noAir: !!w.air }); if (w.air) a.at([0, Y_CPL, 0], () => w.air(a, (L - (w.spec.Lc || w.spec.Lf)) / 2)); }); a.pre = ''; }); if (w.midBogie) { a.pre = 'Тележка средняя · '; w.midBogie(a); a.pre = ''; }
 }
 const shift = (N, n, x = 0, y = 0, z = 0) => N[n] && N[n].position.set(N[n].userData.b[0] + x, N[n].userData.b[1] + y, N[n].userData.b[2] + z);
 const rot = (N, n, ax, v) => N[n] && (N[n].rotation[ax] = v);
